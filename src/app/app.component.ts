@@ -1,45 +1,45 @@
-import { Component, HostListener } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { SeoData, SeoService } from './core/seo/seo.service';
+
+const DEFAULT_SEO: SeoData = {
+  title: 'Niver Martínez — Full Stack LLM Developer & Software Engineer',
+  description:
+    'Portafolio de Niver Martínez, Full Stack LLM Developer y Software Engineer: proyectos con Angular, TypeScript, RxJS e integración de IA.',
+  path: '/',
+};
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = 'portfolio-2.x.0';
-  isShow!: boolean;
-  topPosToStartShowing = 100;
-  constructor(private translate: TranslateService, private router: Router) {
+
+  constructor(
+    private translate: TranslateService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private seo: SeoService,
+  ) {
     translate.setDefaultLang('es');
-    // router.events.subscribe(this.gotoTop);
   }
 
-  // @HostListener('window:scroll')
-  // checkScroll() {
-  //   // window의 scroll top
-  //   // Both window.pageYOffset and document.documentElement.scrollTop returns the same result in all the cases. window.pageYOffset is not supported below IE 9.
-
-  //   const scrollPosition =
-  //     window.pageYOffset ||
-  //     document.documentElement.scrollTop ||
-  //     document.body.scrollTop ||
-  //     0;
-
-  //   if (scrollPosition >= this.topPosToStartShowing) {
-  //     this.isShow = true;
-  //   } else {
-  //     this.isShow = false;
-  //   }
-  // }
-
-  // // TODO: Cross browsing
-  // gotoTop() {
-  //   window.scroll({
-  //     top: 0,
-  //     left: 0,
-  //     behavior: 'smooth',
-  //   });
-  // }
+  ngOnInit(): void {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        map(() => {
+          let route = this.route;
+          while (route.firstChild) {
+            route = route.firstChild;
+          }
+          return (route.snapshot.data['seo'] as SeoData | undefined) ?? DEFAULT_SEO;
+        }),
+      )
+      .subscribe((data) => this.seo.update(data));
+  }
 }
