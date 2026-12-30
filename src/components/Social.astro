@@ -1,0 +1,22 @@
+---
+import { sitio } from '../lib/sitio';
+import Icon from './Icon.astro';
+
+const links = [
+  { href: sitio.github, texto: 'GitHub', icono: 'github' },
+  { href: sitio.linkedin, texto: 'LinkedIn', icono: 'linkedin' },
+  { href: '/contacto', texto: 'Escríbeme', icono: 'mail' },
+];
+---
+
+<ul class="flex items-center gap-3 lg:gap-2">
+  {
+    links.map(({ href, texto, icono }) => (
+      <li>
+        <a href={href} aria-label={texto} title={texto} class="flex size-8 items-center justify-center hover:text-accent lg:size-7">
+          <Icon name={icono} />
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,69 @@
+---
+import { getNotas, getProyectos } from '../lib/proyectos';
+import NotaCard from './NotaCard.astro';
+import ProjectCard from './ProjectCard.astro';
+
+const proyectos = await getProyectos();
+const notas = await getNotas();
+const tabs = [
+  { id: 'todo', texto: 'Todo' },
+  { id: 'caso', texto: 'Casos de Estudio' },
+  { id: 'nota', texto: 'Notas / Blog' },
+  { id: 'archivo', texto: 'Archivo (2020-2023)' },
+];
+---
+
+<div class="flex min-w-0 flex-col gap-4 lg:gap-6" id="feed">
+  <div class="hidden gap-6 border-b border-line lg:flex" role="group" aria-label="Filtrar">
+    {
+      tabs.map(({ id, texto }, i) => (
+        <button
+          type="button"
+          data-filtro={id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          class="border-b-2 border-transparent px-1 pt-3 pb-2.5 text-ui font-medium hover:text-accent aria-pressed:border-accent aria-pressed:text-ink"
+        >
+          {texto}
+        </button>
+      ))
+    }
+  </div>
+  <p class="font-mono text-meta font-medium lg:hidden">:: Proyectos</p>
+  <ul class="flex flex-col gap-4 lg:gap-5">
+    {
+      proyectos.map((proyecto, i) => (
+        <li data-tipo={proyecto.data.categoria}>
+          <ProjectCard proyecto={proyecto} prioridad={i < 2} />
+        </li>
+      ))
+    }
+    {
+      notas.map((nota) => (
+        <li data-tipo="nota">
+          <NotaCard nota={nota} />
+        </li>
+      ))
+    }
+  </ul>
+  <p id="feed-vacio" class="tarjeta p-5" hidden>Todavía no hay notas publicadas.</p>
+</div>
+
+<script>
+  const feed = document.getElementById('feed')!;
+  const botones = feed.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+  const items = feed.querySelectorAll<HTMLElement>('[data-tipo]');
+  const vacio = document.getElementById('feed-vacio')!;
+
+  botones.forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const filtro = boton.dataset.filtro;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+      let visibles = 0;
+      items.forEach((item) => {
+        item.hidden = filtro !== 'todo' && item.dataset.tipo !== filtro;
+        if (!item.hidden) visibles++;
+      });
+      vacio.hidden = visibles > 0;
+    }),
+  );
+</script>

@@ -1,0 +1,42 @@
+---
+import ProfileCard from '../components/ProfileCard.astro';
+import Base from './Base.astro';
+
+/** Páginas interiores: contenido con encabezado, y el perfil corto a un lado (abajo en mobile). */
+interface Props {
+  titulo: string;
+  intro?: string;
+  descripcion?: string;
+  /** Página de la que cuelga, para la ruta de navegación. */
+  padre?: { titulo: string; href: string };
+}
+const { titulo, intro, descripcion = intro, padre } = Astro.props;
+---
+
+<Base titulo={titulo} descripcion={descripcion}>
+  <div class="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start lg:gap-10">
+    <aside class="order-last lg:sticky lg:top-[112px] lg:order-none">
+      <ProfileCard variante="mini" />
+    </aside>
+    <div class="flex min-w-0 flex-col gap-6 lg:gap-8">
+      <header class="flex flex-col gap-3">
+        <nav aria-label="Ruta" class="flex flex-wrap gap-2 text-ui">
+          <a href="/" class="enlace font-medium">Inicio</a>
+          <span class="font-mono text-meta text-ink-3">»</span>
+          {
+            padre && (
+              <>
+                <a href={padre.href} class="enlace font-medium">{padre.titulo}</a>
+                <span class="font-mono text-meta text-ink-3">»</span>
+              </>
+            )
+          }
+          <span class="text-ink-3">{titulo}</span>
+        </nav>
+        <h1 class="text-[24px]/[32px] font-bold tracking-[-0.02em] text-ink lg:text-[32px]/[40px]">{titulo}</h1>
+        {intro && <p class="text-body">{intro}</p>}
+      </header>
+      <slot />
+    </div>
+  </div>
+</Base>

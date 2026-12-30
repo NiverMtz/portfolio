@@ -1,0 +1,27 @@
+import { defineConfig, envField } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
+import vercel from '@astrojs/vercel';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+
+// Vercel define VERCEL=1 en sus builds. En cualquier otro lado se compila para Cloudflare.
+// Al terminar la migración se puede borrar la rama de Vercel y vercel.json.
+const adapter = process.env.VERCEL
+  ? vercel()
+  : cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' });
+
+export default defineConfig({
+  site: 'https://nivermtz.dev',
+  adapter,
+  session: false,
+  integrations: [sitemap()],
+  vite: { plugins: [tailwindcss()] },
+  // Rutas del sitio anterior
+  redirects: { '/landing': '/', '/projects': '/proyectos' },
+  env: {
+    schema: {
+      ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      FORMSPREE_ENDPOINT: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
+});

@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import BottomDock from '../components/BottomDock.astro';
+import ChatPanel from '../components/ChatPanel.astro';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import { sitio } from '../lib/sitio';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+}
+const { titulo, descripcion = sitio.descripcion, imagen = '/og.png' } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} — ${sitio.nombre}` : `${sitio.nombre} — ${sitio.rol}`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const imagenUrl = new URL(imagen, Astro.site);
+---
+
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="author" content={sitio.nombre} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={sitio.nombre} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:image" content={imagenUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Antes de pintar, para que no parpadee el tema claro.
+      (function () {
+        var tema;
+        try { tema = localStorage.getItem('tema'); } catch (e) {}
+        if (!tema) tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = tema;
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#contenido" class="bisel sr-only z-50 rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Saltar al contenido</a>
+    <Navbar />
+    <main id="contenido" class="mx-auto w-full max-w-[1232px] flex-1 px-4 pt-4 pb-10 lg:pt-10 lg:pb-16">
+      <slot />
+    </main>
+    <Footer />
+    <BottomDock />
+    <ChatPanel />
+  </body>
+</html>

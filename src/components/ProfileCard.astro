@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import foto from '../assets/perfil.jpg';
+import { sitio } from '../lib/sitio';
+import BotonCV from './BotonCV.astro';
+import Icon from './Icon.astro';
+import Social from './Social.astro';
+
+interface Props {
+  /** "mini" es la versión corta de la página de proyecto. */
+  variante?: 'completa' | 'mini';
+}
+const { variante = 'completa' } = Astro.props;
+---
+
+{
+  variante === 'mini' ? (
+    <section aria-label="Perfil" class="tarjeta flex flex-col gap-3 p-6">
+      <p class="flex items-center gap-2">
+        <span class="text-heading font-semibold tracking-[-0.01em] text-ink">{sitio.nombre}</span>
+        <span class="font-mono text-meta font-medium text-ink-3">:: Profile</span>
+      </p>
+      <p>{sitio.rol}</p>
+      <Social />
+      <BotonCV />
+    </section>
+  ) : (
+    <section aria-label="Perfil" class="tarjeta flex flex-col gap-4 p-4 lg:gap-5 lg:p-6">
+      <div class="grid grid-cols-[72px_1fr] items-center gap-x-3 gap-y-1 lg:block">
+        <Image
+          src={foto}
+          alt="Foto de Niver Martínez"
+          width={544}
+          height={408}
+          loading="eager"
+          class="row-span-2 size-[72px] rounded-md border border-line object-cover lg:hidden"
+        />
+        <h1 class="flex items-center gap-2 self-end">
+          <span class="text-sub font-semibold text-ink lg:text-heading lg:tracking-[-0.01em]">{sitio.nombre}</span>
+          <span class="font-mono text-tag text-ink-3 lg:text-meta lg:font-medium">:: Profile</span>
+        </h1>
+        <Image
+          src={foto}
+          alt="Foto de Niver Martínez"
+          width={544}
+          height={408}
+          loading="eager"
+          class="mt-5 hidden aspect-4/3 w-full rounded-md border border-line object-cover lg:block"
+        />
+        <p class="self-start lg:mt-5 lg:text-sub lg:font-semibold lg:text-ink">{sitio.rol}</p>
+      </div>
+      <p class="lg:hidden">{sitio.bio.slice(0, 2).join(' ')}</p>
+      <ul class="hidden flex-col gap-2 lg:flex">
+        {sitio.bio.map((punto) => (
+          <li class="flex gap-2">
+            <Icon name="check" class="mt-[3px] size-4 text-accent" />
+            {punto}
+          </li>
+        ))}
+      </ul>
+      <p class="hidden font-mono text-meta lg:block">{sitio.stack.join(' | ')}</p>
+      <div class="flex flex-col gap-1 rounded-md bg-accent-soft p-3">
+        <p class="flex items-center gap-2 font-mono text-tag text-accent">
+          <span class="size-1.5 rounded-full bg-accent" />
+          Ahora mismo
+        </p>
+        <p class="text-ui font-medium text-ink">{sitio.ahora}</p>
+      </div>
+      <div class="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3">
+        <Social />
+        <BotonCV class="flex-1 lg:flex-none" />
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import claro from '../assets/logo-claro.png';
+import oscuro from '../assets/logo-oscuro.png';
+
+const clase = 'h-10 w-auto lg:h-11';
+---
+
+<a href="/" aria-label="nivmtz, ir al inicio" class="shrink-0">
+  <Image src={claro} alt="" width={216} loading="eager" class:list={[clase, 'dark:hidden']} />
+  <Image src={oscuro} alt="" width={216} loading="eager" class:list={[clase, 'hidden dark:block']} />
+</a>

@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+
+const items = [
+  { href: '/', texto: 'Inicio', icono: 'house' },
+  { href: '/proyectos', texto: 'Proyectos', icono: 'folder' },
+  { href: '/notas', texto: 'Notas', icono: 'notebook-pen' },
+  { href: '/laboratorio', texto: 'Lab', icono: 'flask-conical' },
+];
+const ruta = Astro.url.pathname;
+const activo = (href: string) => (href === '/' ? ruta === '/' : ruta.startsWith(href));
+const clase =
+  'flex h-12 flex-1 flex-col items-center justify-center gap-1 rounded-md text-caption font-medium aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent';
+---
+
+<nav
+  aria-label="Navegación móvil"
+  class="fixed inset-x-4 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[480px] rounded-dock border border-line bg-glass p-2 shadow-[0_8px_24px_-4px_#0f17291a] backdrop-blur-lg lg:hidden"
+>
+  {
+    items.map(({ href, texto, icono }) => (
+      <a href={href} class={clase} aria-current={activo(href) ? 'page' : undefined}>
+        <Icon name={icono} />
+        {texto}
+      </a>
+    ))
+  }
+  <button type="button" data-chat class={clase} aria-haspopup="dialog">
+    <Icon name="sparkles" />
+    Chat IA
+  </button>
+</nav>

@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { getProyectos } from '../lib/proyectos';
+
+/** Mosaico 3x2: cinco piezas del archivo y la entrada al Laboratorio. */
+const piezas = (await getProyectos()).filter((p) => p.data.categoria === 'archivo').slice(0, 5);
+---
+
+<ul class="grid grid-cols-3 gap-3">
+  {
+    piezas.map((p) => (
+      <li>
+        <a href={`/proyectos/${p.id}`} class="block overflow-hidden rounded-md border border-line hover:border-accent" title={p.data.titulo}>
+          <Image src={p.data.portada} alt={p.data.titulo} width={352} height={224} class="aspect-[176/112] w-full object-cover object-top" />
+        </a>
+      </li>
+    ))
+  }
+  <li>
+    <a href="/laboratorio" class="enlace flex aspect-[176/112] items-center justify-center rounded-md border border-line bg-muted p-2 text-center text-ui font-medium">Ver todo »</a>
+  </li>
+</ul>

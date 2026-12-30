@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import ConPerfil from '../layouts/ConPerfil.astro';
+import { getProyectos } from '../lib/proyectos';
+
+const piezas = (await getProyectos()).filter((p) => p.data.categoria === 'archivo');
+---
+
+<ConPerfil titulo="Laboratorio" intro="Experimentos, prácticas y miscelánea.">
+  <ul class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+    {
+      piezas.map(({ id, data }) => (
+        <li class="flex flex-col gap-2">
+          <Image src={data.portada} alt="" width={540} height={344} class="aspect-[176/112] w-full rounded-md border border-line object-cover object-top" />
+          <p class="flex flex-wrap items-center gap-x-2">
+            <a href={`/proyectos/${id}`} class="enlace text-ui font-semibold">{data.titulo}</a>
+            <span class="font-mono text-tag text-ink-3">{data.anio}</span>
+          </p>
+          <p>{data.resumen}</p>
+        </li>
+      ))
+    }
+  </ul>
+</ConPerfil>

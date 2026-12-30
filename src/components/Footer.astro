@@ -1,0 +1,45 @@
+---
+import { sitio } from '../lib/sitio';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Mosaico from './Mosaico.astro';
+import Social from './Social.astro';
+---
+
+<footer class="border-t border-line bg-surface pb-24 lg:pb-0">
+  <div class="mx-auto flex max-w-[1232px] flex-col gap-10 px-4 py-10 lg:flex-row lg:justify-between lg:py-12">
+    <div class="flex flex-col items-start gap-6">
+      <Logo />
+      <ul class="flex flex-col gap-2">
+        <li class="flex items-center gap-2">
+          <Icon name="mail" class="size-4" />
+          {
+            sitio.correo ? (
+              <a href={`mailto:${sitio.correo}`} class="hover:text-accent hover:underline">{sitio.correo}</a>
+            ) : (
+              <a href="/contacto" class="hover:text-accent hover:underline">Escríbeme</a>
+            )
+          }
+        </li>
+        {
+          sitio.ubicacion && (
+            <li class="flex items-center gap-2">
+              <Icon name="map-pin" class="size-4" />
+              {sitio.ubicacion}
+            </li>
+          )
+        }
+        <li class="flex items-center gap-2">
+          <Icon name="link" class="size-4" />
+          {sitio.dominio}
+        </li>
+      </ul>
+      <Social />
+      <p class="font-mono text-tag text-ink-3">© {new Date().getFullYear()} {sitio.nombre}</p>
+    </div>
+    <div class="flex w-full flex-col gap-4 lg:w-[552px]">
+      <p class="font-mono text-meta font-medium">:: Laboratorio / Miscelánea</p>
+      <Mosaico />
+    </div>
+  </div>
+</footer>

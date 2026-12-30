@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const links = [
+  { href: '/proyectos', texto: 'Proyectos' },
+  { href: '/notas', texto: 'Bitácora / Notas' },
+  { href: '/laboratorio', texto: 'Laboratorio' },
+  { href: '/contacto', texto: 'Contacto' },
+];
+const ruta = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-30 border-b border-line bg-surface">
+  <div class="mx-auto flex max-w-[1232px] items-center justify-between gap-6 px-4 py-2 lg:h-[72px] lg:py-0 xl:gap-12">
+    <Logo />
+    <nav aria-label="Principal" class="hidden flex-1 gap-5 text-ui font-medium whitespace-nowrap lg:flex xl:gap-8">
+      {
+        links.map(({ href, texto }) => (
+          <a
+            href={href}
+            aria-current={ruta.startsWith(href) ? 'page' : undefined}
+            class="hover:text-accent hover:underline aria-[current=page]:text-ink"
+          >
+            {texto}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="flex items-center gap-3">
+      <button type="button" data-chat class="hidden h-9 w-[300px] text-left lg:flex xl:w-[336px]" aria-haspopup="dialog">
+        <span class="hundido -mr-px flex h-full min-w-0 flex-1 items-center gap-2 rounded-l-xs px-2 text-ink-3">
+          <Icon name="search" class="size-4" />
+          <span class="truncate text-small">Pregúntame / Chat LLM</span>
+        </span>
+        <span class="bisel flex h-full items-center rounded-r-xs px-4 text-ui font-medium">Preguntar</span>
+      </button>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

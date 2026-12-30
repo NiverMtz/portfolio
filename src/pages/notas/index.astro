@@ -1,0 +1,12 @@
+---
+import NotaCard from '../../components/NotaCard.astro';
+import ConPerfil from '../../layouts/ConPerfil.astro';
+import { getNotas } from '../../lib/proyectos';
+
+const notas = await getNotas();
+---
+
+<ConPerfil titulo="Bitácora / Notas" intro="Lo que voy aprendiendo y construyendo.">
+  {notas.map((nota) => <NotaCard nota={nota} />)}
+  {notas.length === 0 && <p class="tarjeta p-5">Todavía no hay notas publicadas.</p>}
+</ConPerfil>

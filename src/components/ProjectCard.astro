@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import type { Proyecto } from '../lib/proyectos';
+
+interface Props {
+  proyecto: Proyecto;
+  prioridad?: boolean;
+}
+const { proyecto, prioridad = false } = Astro.props;
+const { titulo, anio, stack, reto, resultado, portada } = proyecto.data;
+const filas = [
+  { etiqueta: 'Reto', texto: reto },
+  ...(resultado ? [{ etiqueta: 'Impacto', texto: resultado }] : []),
+];
+---
+
+<article
+  class="tarjeta grid grid-cols-[80px_1fr] items-center gap-x-3 gap-y-4 p-4 lg:grid-cols-[240px_1fr] lg:grid-rows-[auto_auto] lg:gap-x-6 lg:gap-y-3 lg:p-5"
+>
+  <Image
+    src={portada}
+    alt=""
+    width={480}
+    height={360}
+    loading={prioridad ? 'eager' : 'lazy'}
+    class="size-20 rounded-md border border-line object-cover object-top lg:row-span-2 lg:h-[180px] lg:w-[240px]"
+  />
+  <div class="flex min-w-0 flex-col gap-1 lg:self-end">
+    <h2 class="flex flex-wrap items-center gap-x-2">
+      <a
+        href={`/proyectos/${proyecto.id}`}
+        class="enlace text-sub font-semibold tracking-[-0.01em] lg:text-heading"
+      >
+        {titulo}
+      </a>
+      <span class="font-mono text-meta text-ink-3">{anio}</span>
+    </h2>
+    <p class="font-mono text-tag lg:text-meta">{stack.join(' | ')}</p>
+  </div>
+  <dl class="col-span-2 flex flex-col gap-2 lg:col-span-1 lg:col-start-2 lg:gap-1 lg:self-start">
+    {
+      filas.map(({ etiqueta, texto }) => (
+        <div class="flex gap-2">
+          <dt class="w-[60px] shrink-0 font-mono text-tag/[22px] text-ink-3">{etiqueta}</dt>
+          <dd class="line-clamp-4 min-w-0 flex-1 lg:line-clamp-2" title={texto}>{texto}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</article>

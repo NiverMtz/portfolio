@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Tokens del archivo de Figma. Cambia el tema aquí, no en los componentes. */
+:root {
+  color-scheme: light;
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --bg-field: #ffffff;
+  --bg-accent-soft: #f0f9ff;
+  --bg-inverse: #0f172a;
+  --bg-glass: #ffffffb8;
+  --bg-scrim: #0f172a66;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-on-inverse: #ffffff;
+  --accent-default: #0369a1;
+  --bevel-top: #f8fafc;
+  --bevel-bottom: #cbd5e1;
+  --bevel-border: #64748b;
+  --bevel-highlight: #ffffff99;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-page: #020617;
+  --bg-surface: #0f172a;
+  --bg-muted: #1e293b;
+  --bg-field: #020617;
+  --bg-accent-soft: #082f49;
+  --bg-inverse: #f8fafc;
+  --bg-glass: #0f172ab8;
+  --bg-scrim: #02061799;
+  --border-default: #1e293b;
+  --border-strong: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-inverse: #0f172a;
+  --accent-default: #38bdf8;
+  --bevel-top: #334155;
+  --bevel-bottom: #1e293b;
+  --bevel-border: #475569;
+  --bevel-highlight: #ffffff24;
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-muted: var(--bg-muted);
+  --color-field: var(--bg-field);
+  --color-accent-soft: var(--bg-accent-soft);
+  --color-inverse: var(--bg-inverse);
+  --color-glass: var(--bg-glass);
+  --color-scrim: var(--bg-scrim);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-muted);
+  --color-on-inverse: var(--text-on-inverse);
+  --color-accent: var(--accent-default);
+  --color-bevel: var(--bevel-border);
+
+  --radius-xs: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-dock: 6px;
+
+  /* tamaño / interlineado, como en Figma */
+  --text-caption: 11px;
+  --text-caption--line-height: 14px;
+  --text-tag: 12px;
+  --text-tag--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 20px;
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-body: 15px;
+  --text-body--line-height: 24px;
+  --text-sub: 16px;
+  --text-sub--line-height: 24px;
+  --text-heading: 18px;
+  --text-heading--line-height: 26px;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 88px;
+  }
+  body {
+    @apply bg-page font-sans text-small text-ink-2 antialiased;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-default);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Texto subrayado, para todas las acciones menos la principal */
+@utility enlace {
+  @apply text-accent underline underline-offset-2;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Botón gris con bisel de los 2000 */
+@utility bisel {
+  border: 1px solid var(--bevel-border);
+  background: linear-gradient(to bottom, var(--bevel-top), var(--bevel-bottom));
+  box-shadow: inset 0 1px 0 0 var(--bevel-highlight);
+  color: var(--text-primary);
+}
+
+/* Campo hundido, y también el lado activo de un botón */
+@utility hundido {
+  border: 1px solid var(--bevel-border);
+  background: var(--bg-field);
+  box-shadow: inset 0 1px 3px 0 #0f172929;
+}
+
+@utility tarjeta {
+  @apply rounded-lg border border-line bg-surface;
+}
+
+/* Texto escrito en Markdown */
+@utility prosa {
+  @apply max-w-[680px] text-body text-ink-2;
+  & > * + * {
+    margin-top: 16px;
+  }
+  & :is(h2, h3) {
+    @apply font-mono text-sub font-medium text-ink;
+    margin-top: 32px;
+  }
+  & h2::before {
+    content: ':: ';
+  }
+  & a {
+    @apply enlace;
+  }
+  & ul {
+    list-style: square;
+    padding-left: 20px;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 20px;
+  }
+  & strong {
+    @apply font-semibold text-ink;
+  }
+  & :not(pre) > code {
+    @apply rounded-xs bg-muted px-1 font-mono text-meta;
+  }
+  & pre {
+    @apply overflow-x-auto rounded-md p-4 font-mono text-meta;
+  }
+  & img {
+    @apply rounded-md border border-line;
+  }
+}

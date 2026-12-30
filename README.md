@@ -1,53 +1,48 @@
-<p align="center">
-  <img src="src/assets/img/logo-niver-mtz-lila.png" width="200">
-</p>
-
 # Portafolio de Niver
 
-Puedes verlo aquí: https://nivermtz.dev
+Sitio en [Astro](https://astro.build) + Tailwind. Producción: https://nivermtz.dev
 
-## 🔍 Vistas 
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run check    # tipos
+npm test         # pruebas
+npm run build
+```
 
-### 💻 Desktop
+Necesita Node 22.23.4 o más nuevo. Para usar el Chat IA y el formulario en local, copia `.env.example` como `.env` y llena sus claves.
 
-<p align="center">
-  <img src="src/assets/img/portfolio-niver-mtz-desktop.png" height="300">
-</p>
+## Agregar un proyecto
 
-### 📱 Mobile
+Cada proyecto es un archivo en `src/content/proyectos/`. De ahí salen la card, la página de detalle y lo que sabe el Chat IA.
 
-<p align="center">
-  <img src="src/assets/img/portfolio-niver-mtz-mobile.png" height="300">
-</p>
+1. Copia `_plantilla.md` con otro nombre. El nombre será la URL: `mi-proyecto.md` → `/proyectos/mi-proyecto`.
+2. Pon la portada en `src/assets/proyectos/` y llena los campos.
+3. Haz commit. Si falta un campo obligatorio, el build falla y dice cuál.
 
-## 📌 Stack
+Los campos opcionales que no llenes no se muestran. Las notas funcionan igual, en `src/content/notas/`.
 
-Proyecto creado con:
-* ANGULAR
-* TS
-* SCSS
-* PRIMENG
+### Datos de GitHub o GitLab
 
-Desplegado en **Vercel**. El formulario de contacto usa una función serverless
-(`api/contact.ts`) que reenvía a [Formspree](https://formspree.io); el endpoint
-`FORMSPREE_ENDPOINT` se configura como *Environment Variable* en Vercel.
+Si la ficha tiene `repo`, al compilar se leen sus lenguajes y la fecha del último cambio. Funciona con GitHub, GitLab y GitLab propio (`gitlab.tudominio.com`). Si el servicio no responde, la página se publica sin esos datos.
 
-### 🤖 Chatbot del portafolio
+| Caso | Qué poner en la ficha |
+| --- | --- |
+| Repo público | `repo: https://github.com/...` |
+| Repo privado, leyendo sus datos | `repo` + `repoPrivado: true`, y un token de solo lectura en `GITHUB_TOKEN` o `GITLAB_TOKEN` |
+| Repo que no puedes enlazar (NDA, otro servicio) | Sin `repo`; explica el caso en `nota` |
 
-`api/chat.ts` es una función serverless que consulta la API de Claude
-(`claude-haiku-4-5`) con la información del portafolio como contexto
-(`api/_knowledge.ts`). Responde solo sobre el perfil y los proyectos de Niver.
+Un repo privado nunca se enlaza en el sitio ni en el Chat IA.
 
-Configuración en Vercel:
+Los datos se actualizan en cada publicación. Para refrescarlos sin hacer cambios, programa un deploy hook.
 
-* `ANTHROPIC_API_KEY` como *Environment Variable* (clave de
-  [console.anthropic.com](https://console.anthropic.com)).
-* Conviene fijar un **límite de gasto mensual** en la consola de Anthropic; el
-  costo con Haiku para tráfico de portafolio es de centavos al mes.
+## Datos del perfil
 
-La función limita a 15 mensajes / 10 min por IP y `max_tokens` a 512. Si cambias
-proyectos en `src/assets/i18n/es.json`, actualiza también `api/_knowledge.ts`.
+Bio, stack, "Ahora mismo", redes, CV, correo y ubicación están en `src/lib/sitio.ts`. Los colores, en `src/styles/global.css`.
 
-## 🌟 Autor
+## Publicar
 
-* **Niver Mtz**  - [@NiverMtz](https://github.com/NiverMtz)
+`astro.config.mjs` elige el adaptador solo: Vercel cuando compila en Vercel, Cloudflare en cualquier otro lugar. En ambos hay que definir `ANTHROPIC_API_KEY` y `FORMSPREE_ENDPOINT`.
+
+- **Vercel:** publica solo al hacer merge a `main`.
+- **Cloudflare:** `npm run build` y `npx cf deploy`.

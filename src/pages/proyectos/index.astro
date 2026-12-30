@@ -1,0 +1,24 @@
+---
+import ProjectCard from '../../components/ProjectCard.astro';
+import ConPerfil from '../../layouts/ConPerfil.astro';
+import { getProyectos } from '../../lib/proyectos';
+
+const proyectos = await getProyectos();
+const grupos = [
+  { titulo: 'Casos de Estudio', categoria: 'caso' },
+  { titulo: 'Archivo (2020-2023)', categoria: 'archivo' },
+];
+---
+
+<ConPerfil titulo="Proyectos" intro="Casos de estudio recientes y el archivo de mis primeros proyectos.">
+  {
+    grupos.map(({ titulo, categoria }) => (
+      <section class="flex flex-col gap-4 lg:gap-5">
+        <p class="font-mono text-sub font-medium text-ink">:: {titulo}</p>
+        {proyectos
+          .filter((p) => p.data.categoria === categoria)
+          .map((proyecto) => <ProjectCard proyecto={proyecto} />)}
+      </section>
+    ))
+  }
+</ConPerfil>

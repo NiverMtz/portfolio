@@ -1,47 +1,21 @@
-# See http://help.github.com/ignore-files/ for more about ignoring files.
+# Compilado
+dist/
+.astro/
+.vercel/
+.wrangler/
+.cloudflare/
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# Dependencias
+node_modules/
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
-
-# Env / secrets (la WEB3FORMS_KEY vive en las Environment Variables de Vercel)
+# Secretos
 .env
 .env.*
-.vercel
+!.env.example
+.dev.vars
+.secrets
 
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
+# Sistema e IDE
 .DS_Store
-Thumbs.db
+.idea/
+*.log
