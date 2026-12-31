@@ -33,7 +33,7 @@ export const perfil: Record<Idioma, Perfil> = {
     ],
     ahora: [
       '[Full Stack LLM Development Analyst](https://www.linkedin.com/in/niver-mtz/) en [Accenture México](https://www.accenture.com/mx-es)',
-      'Maestría en Dirección e Ingeniería de Software en [UTEL](https://utel.edu.mx)',
+      '[Maestría en Dirección e Ingeniería de Software](https://utel.edu.mx/maestria-en-direccion-e-ingenieria-de-software) en [UTEL](https://utel.edu.mx)',
     ],
     cv: 'https://cv.nivermtz.dev/download',
   },
@@ -47,7 +47,7 @@ export const perfil: Record<Idioma, Perfil> = {
     ],
     ahora: [
       '[Full Stack LLM Development Analyst](https://www.linkedin.com/in/niver-mtz/) at [Accenture Mexico](https://www.accenture.com/mx-es)',
-      'Master’s Degree in Software Engineering and Management at [UTEL](https://utel.edu.mx)',
+      '[Master’s Degree in Software Engineering and Management](https://utel.edu.mx/maestria-en-direccion-e-ingenieria-de-software) at [UTEL](https://utel.edu.mx)',
     ],
     cv: 'https://cv.nivermtz.dev/en',
   },
