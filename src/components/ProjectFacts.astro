@@ -1,0 +1,50 @@
+---
+import type { Proyecto } from '../lib/proyectos';
+import { usarIdioma } from '../lib/i18n';
+import { fecha, periodo } from '../lib/fecha';
+import type { DatosRepo } from '../lib/repo';
+
+interface Props {
+  proyecto: Proyecto;
+  datosRepo: DatosRepo | null;
+}
+const { proyecto, datosRepo } = Astro.props;
+const { desde, rol, tipo, stack, demo, repo, repoPrivado, nota } = proyecto.data;
+const { t } = usarIdioma(Astro.url);
+const enlazarCodigo = repo && !repoPrivado && !datosRepo?.privado;
+
+const datos = [
+  [desde ? t.anios : t.anio, periodo(proyecto.data)],
+  [t.rol, rol],
+  [t.tipo, tipo],
+  ['Stack', stack.join(' | ')],
+  [t.codigo, datosRepo?.lenguajes.join(' | ')],
+  [t.activo, datosRepo && `${t.ultimoCambio} ${fecha(datosRepo.actualizado, t.locale)}`],
+].filter((fila): fila is [string, string] => Boolean(fila[1]));
+---
+
+<section aria-label={t.fichaLargo} class="tarjeta flex flex-col gap-4 p-6">
+  <p class="flex items-center gap-2">
+    <span class="text-heading font-semibold tracking-[-0.01em] text-ink">{t.ficha}</span>
+    <span class="font-mono text-meta font-medium text-ink-3">:: {t.fichaDe}</span>
+  </p>
+  <dl class="flex flex-col gap-3 font-mono text-meta">
+    {
+      datos.map(([etiqueta, valor]) => (
+        <div class="flex gap-3">
+          <dt class="w-12 shrink-0 text-ink-3">{etiqueta}</dt>
+          <dd class="min-w-0 flex-1 text-ink">{valor}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  {
+    (demo || enlazarCodigo || nota) && (
+      <div class="flex flex-col items-start gap-2 border-t border-line pt-4 text-ui font-medium">
+        {demo && <a href={demo} class="enlace">{t.verDemo}</a>}
+        {enlazarCodigo && <a href={repo} class="enlace">{t.verCodigo}</a>}
+        {nota && <p class="font-normal">{nota}</p>}
+      </div>
+    )
+  }
+</section>

@@ -1,0 +1,28 @@
+---
+import ProjectCard from '../../../components/ProjectCard.astro';
+import ConPerfil from '../../../layouts/ConPerfil.astro';
+import { rutasPorIdioma, usarIdioma } from '../../../lib/i18n';
+import { getProyectos, secciones } from '../../../lib/proyectos';
+
+export const getStaticPaths = rutasPorIdioma;
+
+const { idioma, t } = usarIdioma(Astro.url);
+const proyectos = await getProyectos(idioma);
+const grupos = [
+  { titulo: t.casos, categoria: 'caso' },
+  { titulo: t.archivo, categoria: 'archivo' },
+];
+---
+
+<ConPerfil titulo={t.proyectos} intro={t.proyectosIntro}>
+  {
+    grupos.map(({ titulo, categoria }) => (
+      <section class="flex flex-col gap-4 lg:gap-5">
+        <p class="font-mono text-sub font-medium text-ink">:: {titulo}</p>
+        {proyectos
+          .filter((p) => secciones(p.data).includes(categoria))
+          .map((proyecto) => <ProjectCard proyecto={proyecto} />)}
+      </section>
+    ))
+  }
+</ConPerfil>

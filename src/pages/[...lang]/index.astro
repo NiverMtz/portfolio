@@ -1,0 +1,17 @@
+---
+import Feed from '../../components/Feed.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import Base from '../../layouts/Base.astro';
+import { rutasPorIdioma } from '../../lib/i18n';
+
+export const getStaticPaths = rutasPorIdioma;
+---
+
+<Base>
+  <div class="grid gap-4 lg:grid-cols-[320px_1fr] lg:items-start lg:gap-10">
+    <aside class="lg:sticky lg:top-[112px]">
+      <ProfileCard />
+    </aside>
+    <Feed />
+  </div>
+</Base>

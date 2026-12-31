@@ -1,0 +1,21 @@
+---
+import type { Nota } from '../lib/proyectos';
+import { usarIdioma } from '../lib/i18n';
+import { fecha } from '../lib/fecha';
+
+interface Props {
+  nota: Nota;
+}
+const { nota } = Astro.props;
+const { t, ruta } = usarIdioma(Astro.url);
+---
+
+<article class="tarjeta flex flex-col gap-1 p-4 lg:p-5">
+  <h2 class="flex flex-wrap items-center gap-x-2">
+    <a href={ruta(`/notas/${nota.id}`)} class="enlace text-sub font-semibold tracking-[-0.01em] lg:text-heading">{nota.data.titulo}</a>
+    <time datetime={nota.data.fecha.toISOString()} class="font-mono text-meta text-ink-3">{fecha(nota.data.fecha, t.locale)}</time>
+    {nota.sinTraducir && <span class="font-mono text-meta text-ink-3">[{t.soloEn}]</span>}
+  </h2>
+  {nota.data.temas.length > 0 && <p class="font-mono text-tag lg:text-meta">{nota.data.temas.join(' | ')}</p>}
+  <p class="mt-2">{nota.data.resumen}</p>
+</article>

@@ -1,0 +1,10 @@
+---
+/** Texto con links dentro, escritos como `[texto](url)`. */
+import { partirEnlaces } from '../lib/enlaces';
+
+interface Props {
+  texto: string;
+}
+---
+
+{partirEnlaces(Astro.props.texto).map(({ texto, href }) => (href ? <a href={href} class="enlace">{texto}</a> : texto))}

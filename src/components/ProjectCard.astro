@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Diagrama from './Diagrama.astro';
+import { usarIdioma } from '../lib/i18n';
+import { periodo } from '../lib/fecha';
+import type { Proyecto } from '../lib/proyectos';
+
+interface Props {
+  proyecto: Proyecto;
+  prioridad?: boolean;
+}
+const { proyecto, prioridad = false } = Astro.props;
+const { titulo, stack, reto, resultado, portada, encuadre, diagrama } = proyecto.data;
+const { t, ruta } = usarIdioma(Astro.url);
+const filas = [
+  { etiqueta: t.reto, texto: reto },
+  ...(resultado ? [{ etiqueta: t.impacto, texto: resultado }] : []),
+];
+---
+
+<article
+  class="tarjeta grid grid-cols-[80px_1fr] items-center gap-x-3 gap-y-4 p-4 lg:grid-cols-[240px_1fr] lg:grid-rows-[auto_auto] lg:gap-x-6 lg:gap-y-3 lg:p-5"
+>
+  <div class="size-20 overflow-hidden rounded-md border border-line bg-muted lg:row-span-2 lg:h-[180px] lg:w-[240px]">
+    {
+      diagrama ? (
+        <Diagrama capas={diagrama} />
+      ) : (
+        <Image
+          src={portada}
+          alt=""
+          width={480}
+          height={encuadre === 'completo' ? undefined : 360}
+          loading={prioridad ? 'eager' : 'lazy'}
+          class:list={['size-full', encuadre === 'completo' ? 'object-contain' : 'object-cover object-top']}
+        />
+      )
+    }
+  </div>
+  <div class="flex min-w-0 flex-col gap-1 lg:self-end">
+    <h2 class="flex flex-wrap items-center gap-x-2">
+      <a
+        href={ruta(`/proyectos/${proyecto.id}`)}
+        class="enlace text-sub font-semibold tracking-[-0.01em] lg:text-heading"
+      >
+        {titulo}
+      </a>
+      <span class="font-mono text-meta text-ink-3">{periodo(proyecto.data)}</span>
+      {proyecto.sinTraducir && <span class="font-mono text-meta text-ink-3">[{t.soloEn}]</span>}
+    </h2>
+    <p class="font-mono text-tag lg:text-meta">{stack.join(' | ')}</p>
+  </div>
+  <dl class="col-span-2 flex flex-col gap-2 lg:col-span-1 lg:col-start-2 lg:gap-1 lg:self-start">
+    {
+      filas.map(({ etiqueta, texto }) => (
+        <div class="flex gap-2">
+          <dt class="w-[66px] shrink-0 font-mono text-tag/[22px] text-ink-3">{etiqueta}</dt>
+          <dd class="min-w-0 flex-1">{texto}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</article>

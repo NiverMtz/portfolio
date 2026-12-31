@@ -1,0 +1,218 @@
+---
+import { usarIdioma } from '../lib/i18n';
+import { getProyectos } from '../lib/proyectos';
+import Icon from './Icon.astro';
+
+const { idioma, t, ruta } = usarIdioma(Astro.url);
+/** Lo que usa el script del navegador. */
+const datos = {
+  idioma,
+  proyectos: (await getProyectos(idioma)).map((p) => ({ titulo: p.data.titulo, href: ruta(`/proyectos/${p.id}`) })),
+  contacto: ruta('/contacto'),
+  escribiendo: t.chatEscribiendo,
+  verMas: t.chatVerMas,
+  error: t.chatError,
+  irContacto: t.chatIrContacto,
+};
+---
+
+<dialog
+  id="chat"
+  aria-labelledby="chat-titulo"
+  data-datos={JSON.stringify(datos)}
+  class="chat fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none flex-col rounded-t-lg border border-line bg-surface text-small text-ink-2 shadow-[0_16px_40px_-8px_#0f17291f] open:flex lg:inset-0 lg:m-auto lg:h-fit lg:max-h-[80dvh] lg:w-[640px] lg:rounded-lg"
+>
+  <div id="chat-asa" class="flex touch-none justify-center pt-3 pb-1 lg:hidden">
+    <span class="h-1 w-10 rounded-full bg-line-strong"></span>
+  </div>
+  <header class="flex items-center gap-3 border-b border-line px-4 py-3 lg:px-6 lg:py-4">
+    <Icon name="sparkles" class="size-5 text-accent" />
+    <h2 id="chat-titulo" class="flex flex-1 items-center gap-2">
+      <span class="text-sub font-semibold text-ink">{t.chatTitulo}</span>
+      <span class="font-mono text-tag text-ink-3">:: Chat LLM</span>
+    </h2>
+    <button type="button" id="chat-cerrar" aria-label={t.cerrar} class="flex size-11 items-center justify-center rounded-md border border-line hover:text-accent lg:size-10">
+      <Icon name="x" />
+    </button>
+  </header>
+
+  <div id="chat-mensajes" class="flex min-h-0 flex-1 flex-col items-start gap-4 overflow-y-auto overscroll-contain px-4 py-5 lg:p-6" aria-live="polite">
+    <p class="burbuja">{t.chatHola}</p>
+  </div>
+
+  <div class="flex flex-col gap-3 px-4 pb-8 lg:px-6 lg:pb-6">
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-ui font-medium">
+      {
+        t.chatSugerencias.map((texto) => (
+          <button type="button" data-sugerencia class="enlace py-2">
+            {texto}
+          </button>
+        ))
+      }
+      <a href={ruta('/contacto')} class="enlace py-2">{t.chatContactar}</a>
+    </div>
+    <form id="chat-form" class="flex items-center gap-2 rounded-lg border border-line-strong bg-surface py-1 pr-1 pl-4 focus-within:border-accent">
+      <input
+        name="pregunta"
+        type="text"
+        maxlength="1500"
+        autocomplete="off"
+        required
+        aria-label={t.chatPregunta}
+        placeholder={t.chatEjemplo}
+        class="min-w-0 flex-1 bg-transparent text-[16px]/[22px] text-ink outline-none placeholder:text-ink-3 lg:text-small"
+      />
+      <button type="submit" aria-label={t.enviar} class="flex size-11 shrink-0 items-center justify-center rounded-md bg-inverse text-on-inverse disabled:opacity-50">
+        <Icon name="arrow-up" />
+      </button>
+    </form>
+    <p class="text-caption font-medium text-ink-3">{t.chatAviso}</p>
+  </div>
+</dialog>
+
+<style is:global>
+  @reference '../styles/global.css';
+
+  .chat::backdrop {
+    background: var(--bg-scrim);
+  }
+  .chat[open] {
+    animation: chat-sube 0.2s ease-out;
+  }
+  @keyframes chat-sube {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  html:has(.chat[open]) {
+    overflow: hidden;
+  }
+  .burbuja {
+    @apply max-w-[300px] rounded-lg bg-muted px-4 py-3 whitespace-pre-line text-ink lg:max-w-[440px];
+    overflow-wrap: anywhere;
+  }
+  .burbuja-mia {
+    @apply self-end bg-inverse text-on-inverse;
+  }
+</style>
+
+<script>
+  interface Mensaje {
+    role: 'user' | 'assistant';
+    content: string;
+  }
+
+  interface Datos {
+    idioma: string;
+    proyectos: { titulo: string; href: string }[];
+    contacto: string;
+    escribiendo: string;
+    verMas: string;
+    error: string;
+    irContacto: string;
+  }
+
+  const chat = document.getElementById('chat') as HTMLDialogElement;
+  const lista = document.getElementById('chat-mensajes')!;
+  const form = document.getElementById('chat-form') as HTMLFormElement;
+  const campo = form.elements.namedItem('pregunta') as HTMLInputElement;
+  const enviar = form.querySelector('button')!;
+  const datos: Datos = JSON.parse(chat.dataset.datos!);
+  const historial: Mensaje[] = [];
+  let ocupado = false;
+
+  function agregar(texto: string, mia = false): HTMLElement {
+    const burbuja = document.createElement('div');
+    burbuja.className = mia ? 'burbuja burbuja-mia' : 'burbuja';
+    burbuja.textContent = texto;
+    lista.append(burbuja);
+    lista.scrollTop = lista.scrollHeight;
+    return burbuja;
+  }
+
+  function agregarEnlace(burbuja: HTMLElement, href: string, texto: string) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = texto;
+    a.className = 'enlace mt-2 block py-1 text-ui font-medium';
+    burbuja.append(a);
+    lista.scrollTop = lista.scrollHeight;
+  }
+
+  async function preguntar(texto: string) {
+    if (ocupado) return;
+    ocupado = true;
+    enviar.disabled = true;
+    historial.push({ role: 'user', content: texto });
+    agregar(texto, true);
+    const espera = agregar(datos.escribiendo);
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idioma: datos.idioma, messages: historial.slice(-10) }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.reply) throw new Error();
+
+      historial.push({ role: 'assistant', content: data.reply });
+      espera.textContent = data.reply;
+      // Si habla de un solo proyecto, ofrece su página.
+      const citados = datos.proyectos.filter((p) => data.reply.includes(p.titulo));
+      if (citados.length === 1) agregarEnlace(espera, citados[0].href, datos.verMas);
+    } catch {
+      // La pregunta fallida sale del historial para poder repetirla.
+      historial.pop();
+      espera.textContent = datos.error;
+      agregarEnlace(espera, datos.contacto, datos.irContacto);
+    } finally {
+      ocupado = false;
+      enviar.disabled = false;
+      lista.scrollTop = lista.scrollHeight;
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-chat]').forEach((boton) =>
+    boton.addEventListener('click', () => {
+      chat.showModal();
+      if (boton.dataset.chat) campo.value = boton.dataset.chat;
+      campo.focus();
+    }),
+  );
+  document.getElementById('chat-cerrar')!.addEventListener('click', () => chat.close());
+  // Un clic cuyo destino es el propio <dialog> cayó fuera del panel.
+  chat.addEventListener('click', (e) => {
+    if (e.target === chat) chat.close();
+  });
+  chat.querySelectorAll('[data-sugerencia]').forEach((boton) =>
+    boton.addEventListener('click', () => preguntar(boton.textContent!.trim())),
+  );
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const texto = campo.value.trim();
+    if (!texto || ocupado) return;
+    campo.value = '';
+    preguntar(texto);
+  });
+
+  // Arrastrar hacia abajo para cerrar, solo en el bottom sheet.
+  const asa = document.getElementById('chat-asa')!;
+  let inicio: number | null = null;
+  asa.addEventListener('pointerdown', (e) => {
+    inicio = e.clientY;
+    asa.setPointerCapture(e.pointerId);
+  });
+  asa.addEventListener('pointermove', (e) => {
+    if (inicio !== null) chat.style.transform = `translateY(${Math.max(0, e.clientY - inicio)}px)`;
+  });
+  const soltar = (e: PointerEvent) => {
+    if (inicio === null) return;
+    if (e.type === 'pointerup' && e.clientY - inicio > 80) chat.close();
+    inicio = null;
+    chat.style.transform = '';
+  };
+  asa.addEventListener('pointerup', soltar);
+  asa.addEventListener('pointercancel', soltar);
+</script>

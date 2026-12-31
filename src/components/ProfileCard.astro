@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import foto from '../assets/perfil.jpg';
+import { usarIdioma } from '../lib/i18n';
+import { perfil, sitio } from '../lib/sitio';
+import BotonCV from './BotonCV.astro';
+import Icon from './Icon.astro';
+import Social from './Social.astro';
+import Texto from './Texto.astro';
+
+interface Props {
+  /** "mini" es la versión corta de la página de proyecto. */
+  variante?: 'completa' | 'mini';
+}
+const { variante = 'completa' } = Astro.props;
+const { idioma, t } = usarIdioma(Astro.url);
+const { bio, ahora } = perfil[idioma];
+---
+
+{
+  variante === 'mini' ? (
+    <section aria-label={t.perfil} class="tarjeta flex flex-col gap-3 p-6">
+      <p class="flex items-center gap-2">
+        <span class="text-heading font-semibold tracking-[-0.01em] text-ink">{sitio.nombre}</span>
+        <span class="font-mono text-meta font-medium text-ink-3">:: Profile</span>
+      </p>
+      <p>{sitio.rol}</p>
+      <Social />
+      <BotonCV />
+    </section>
+  ) : (
+    <section aria-label={t.perfil} class="tarjeta flex flex-col gap-4 p-4 lg:p-5">
+      <div class="grid grid-cols-[72px_1fr] items-center gap-x-3 gap-y-1 lg:block">
+        <Image
+          src={foto}
+          alt={t.foto}
+          width={544}
+          height={408}
+          loading="eager"
+          class="row-span-2 size-[72px] rounded-md border border-line object-cover lg:hidden"
+        />
+        <h1 class="flex items-center gap-2 self-end">
+          <span class="text-sub font-semibold text-ink lg:text-heading lg:tracking-[-0.01em]">{sitio.nombre}</span>
+          <span class="font-mono text-tag text-ink-3 lg:text-meta lg:font-medium">:: Profile</span>
+        </h1>
+        <Image
+          src={foto}
+          alt={t.foto}
+          width={544}
+          height={408}
+          loading="eager"
+          class="mt-3 hidden h-[168px] w-full rounded-md border border-line object-cover lg:block"
+        />
+        <p class="self-start lg:mt-3 lg:text-sub lg:font-semibold lg:text-ink">{sitio.rol}</p>
+      </div>
+      <p class="lg:hidden"><Texto texto={bio.slice(0, 2).join(' ')} /></p>
+      <div class="flex flex-col gap-1 rounded-md bg-accent-soft p-3">
+        <p class="flex items-center gap-2 font-mono text-tag text-accent">
+          <span class="size-1.5 rounded-full bg-accent" />
+          {t.ahoraMismo}
+        </p>
+        {ahora.map((linea) => (
+          <p class="text-ui font-medium text-ink"><Texto texto={linea} /></p>
+        ))}
+      </div>
+      <ul class="hidden flex-col gap-2 lg:flex">
+        {bio.map((punto) => (
+          <li class="flex gap-2">
+            <Icon name="check" class="mt-[3px] size-4 text-accent" />
+            <span><Texto texto={punto} /></span>
+          </li>
+        ))}
+      </ul>
+      <p class="hidden font-mono text-meta lg:block">{sitio.stack.join('\u00a0| ')}</p>
+      <div class="flex flex-wrap items-center gap-4 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-3">
+        <Social />
+        <BotonCV class="flex-1 lg:flex-none" />
+      </div>
+    </section>
+  )
+}

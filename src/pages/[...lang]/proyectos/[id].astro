@@ -1,0 +1,177 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Diagrama from '../../../components/Diagrama.astro';
+import Icon from '../../../components/Icon.astro';
+import ProfileCard from '../../../components/ProfileCard.astro';
+import ProjectFacts from '../../../components/ProjectFacts.astro';
+import Base from '../../../layouts/Base.astro';
+import { idiomas, parametro, usarIdioma } from '../../../lib/i18n';
+import { getProyectos, type Proyecto } from '../../../lib/proyectos';
+import { leerRepo, type DatosRepo } from '../../../lib/repo';
+
+export async function getStaticPaths() {
+  // Cada repo se lee una sola vez, para los dos idiomas.
+  const fichas = await getProyectos('es');
+  const repos = new Map(
+    await Promise.all(fichas.map(async ({ id, data }) => [id, data.repo ? await leerRepo(data.repo) : null] as const)),
+  );
+  const porIdioma = idiomas.map(async (idioma) => {
+    const proyectos = await getProyectos(idioma);
+    return proyectos.map((proyecto, i) => ({
+      params: { lang: parametro(idioma), id: proyecto.id },
+      props: {
+        proyecto,
+        siguiente: proyectos[(i + 1) % proyectos.length],
+        datosRepo: repos.get(proyecto.id) ?? null,
+      },
+    }));
+  });
+  return (await Promise.all(porIdioma)).flat();
+}
+
+interface Props {
+  proyecto: Proyecto;
+  siguiente: Proyecto;
+  datosRepo: DatosRepo | null;
+}
+const { proyecto, siguiente, datosRepo } = Astro.props;
+const { t, ruta } = usarIdioma(Astro.url);
+const { titulo, resumen, reto, hice, resultado, portada, diagrama, capturas } = proyecto.data;
+const { Content } = await render(proyecto.entrada);
+const og = await getImage({ src: portada, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
+const encabezado = 'font-mono text-sub font-medium text-ink';
+---
+
+<Base titulo={titulo} descripcion={resumen} imagen={og.src}>
+  <div class="grid gap-10 lg:grid-cols-[320px_1fr] lg:items-start">
+    <aside class="hidden flex-col gap-5 lg:sticky lg:top-[112px] lg:flex">
+      <ProjectFacts proyecto={proyecto} datosRepo={datosRepo} />
+      <ProfileCard variante="mini" />
+    </aside>
+
+    <article class="flex min-w-0 flex-col gap-6 lg:gap-8">
+      <header class="flex flex-col gap-3">
+        <nav aria-label={t.navRuta} class="text-ui">
+          <a href={ruta('/proyectos')} class="enlace font-medium lg:hidden">« {t.proyectos}</a>
+          <span class="hidden gap-2 lg:flex">
+            <a href={ruta('/')} class="enlace font-medium">{t.inicio}</a>
+            <span class="font-mono text-meta text-ink-3">»</span>
+            <a href={ruta('/proyectos')} class="enlace font-medium">{t.proyectos}</a>
+            <span class="font-mono text-meta text-ink-3">»</span>
+            <span class="text-ink-3">{titulo}</span>
+          </span>
+        </nav>
+        <h1 class="text-[24px]/[32px] font-bold tracking-[-0.02em] text-ink lg:text-[32px]/[40px]">{titulo}</h1>
+        <p class="text-body">{resumen}</p>
+      </header>
+
+      {
+        diagrama ? (
+          <div class="aspect-video w-full overflow-hidden rounded-md border border-line">
+            <Diagrama capas={diagrama} />
+          </div>
+        ) : (
+          <Image
+            src={portada}
+            alt={`${t.portadaDe} ${titulo}`}
+            widths={[480, 840, 1600]}
+            sizes="(min-width: 1024px) 840px, 100vw"
+            loading="eager"
+            class="aspect-video w-full rounded-md border border-line object-cover object-top"
+          />
+        )
+      }
+
+      <div class="lg:hidden">
+        <ProjectFacts proyecto={proyecto} datosRepo={datosRepo} />
+      </div>
+
+      <section class="flex flex-col gap-3">
+        <h2 class={encabezado}>:: {t.elReto}</h2>
+        <p class="max-w-[680px] text-body">{reto}</p>
+      </section>
+
+      {
+        hice.length > 0 && (
+          <section class="flex flex-col gap-3">
+            <h2 class={encabezado}>:: {t.queHice}</h2>
+            <ul class="flex flex-col gap-2 text-body">
+              {hice.map((punto) => (
+                <li class="flex gap-2">
+                  <Icon name="check" class="mt-1 size-4 text-accent" />
+                  {punto}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        proyecto.body?.trim() && (
+          <div class="prosa" id="cuerpo" data-ampliar={t.ampliar}>
+            <Content />
+          </div>
+        )
+      }
+
+      {
+        resultado && (
+          <section class="flex flex-col gap-3">
+            <h2 class={encabezado}>:: {t.resultado}</h2>
+            <p class="rounded-md bg-accent-soft p-4 text-body text-ink">{resultado}</p>
+          </section>
+        )
+      }
+
+      {
+        capturas.length > 0 && (
+          <section class="flex flex-col gap-3">
+            <h2 class={encabezado}>:: {t.capturas}</h2>
+            <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {capturas.map(({ imagen, pie }) => (
+                <li>
+                  <figure class="flex flex-col gap-2">
+                    <a href={imagen.src} aria-label={`${t.ampliar} ${pie}`}>
+                      <Image src={imagen} alt={pie} width={400} class="aspect-9/16 w-full rounded-md border border-line object-cover object-top" />
+                    </a>
+                    <figcaption class="font-mono text-tag text-ink-3">{pie}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <div class="flex flex-col items-start gap-1">
+        <p class="text-body">{t.saberMas}</p>
+        <button type="button" data-chat={`${t.cuentameMas} ${titulo}`} aria-haspopup="dialog" class="enlace text-ui font-medium">
+          {t.preguntaleAlChat}
+        </button>
+      </div>
+
+      <div class="lg:hidden">
+        <ProfileCard variante="mini" />
+      </div>
+
+      <nav aria-label={t.entreProyectos} class="flex justify-between gap-4 border-t border-line pt-5 text-ui font-medium">
+        <a href={ruta('/proyectos')} class="enlace hidden lg:inline">« {t.volverProyectos}</a>
+        <a href={ruta(`/proyectos/${siguiente.id}`)} class="enlace">{t.siguiente} {siguiente.data.titulo} »</a>
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<script>
+  // Las imágenes con detalle se abren a tamaño completo, útil sobre todo en mobile.
+  const cuerpo = document.getElementById('cuerpo');
+  cuerpo?.querySelectorAll('img').forEach((img) => {
+    const enlace = document.createElement('a');
+    enlace.href = img.src;
+    enlace.setAttribute('aria-label', `${cuerpo.dataset.ampliar} ${img.alt}`);
+    img.replaceWith(enlace);
+    enlace.append(img);
+  });
+</script>

@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import ConPerfil from '../../layouts/ConPerfil.astro';
+import { periodo } from '../../lib/fecha';
+import { rutasPorIdioma, usarIdioma } from '../../lib/i18n';
+import { getProyectos } from '../../lib/proyectos';
+
+export const getStaticPaths = rutasPorIdioma;
+
+const { idioma, t, ruta } = usarIdioma(Astro.url);
+const piezas = (await getProyectos(idioma)).filter((p) => p.data.categoria === 'archivo');
+---
+
+<ConPerfil titulo={t.laboratorio} intro={t.laboratorioIntro}>
+  <ul class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+    {
+      piezas.map(({ id, data }) => (
+        <li class="flex flex-col gap-2">
+          <Image src={data.portada} alt="" width={540} height={344} class="aspect-[176/112] w-full rounded-md border border-line object-cover object-top" />
+          <p class="flex flex-wrap items-center gap-x-2">
+            <a href={ruta(`/proyectos/${id}`)} class="enlace text-ui font-semibold">{data.titulo}</a>
+            <span class="font-mono text-tag text-ink-3">{periodo(data)}</span>
+          </p>
+          <p>{data.resumen}</p>
+        </li>
+      ))
+    }
+  </ul>
+</ConPerfil>

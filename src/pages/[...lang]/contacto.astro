@@ -1,0 +1,66 @@
+---
+import ConPerfil from '../../layouts/ConPerfil.astro';
+import { rutasPorIdioma, usarIdioma } from '../../lib/i18n';
+
+export const getStaticPaths = rutasPorIdioma;
+
+const { t } = usarIdioma(Astro.url);
+const campo = 'hundido w-full rounded-xs px-3 py-2 text-[16px]/[24px] text-ink placeholder:text-ink-3 lg:text-small';
+---
+
+<ConPerfil titulo={t.contacto} intro={t.contactoIntro}>
+  <form
+    id="contacto"
+    data-enviando={t.enviando}
+    data-enviado={t.enviado}
+    data-error={t.noEnviado}
+    class="tarjeta flex max-w-[680px] flex-col gap-5 p-4 lg:p-6"
+  >
+    <input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px]" />
+    <label class="flex flex-col gap-1">
+      <span class="font-mono text-meta text-ink-3">{t.nombre}</span>
+      <input class={campo} name="name" autocomplete="name" required minlength="2" maxlength="100" />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="font-mono text-meta text-ink-3">{t.correo}</span>
+      <input class={campo} name="email" type="email" autocomplete="email" required maxlength="150" placeholder={t.correoEjemplo} />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="font-mono text-meta text-ink-3">{t.mensaje}</span>
+      <textarea class={campo} name="message" rows="7" required minlength="10" maxlength="5000" placeholder={t.mensajeEjemplo}></textarea>
+    </label>
+    <button type="submit" class="bisel h-11 self-start rounded-md px-6 text-ui font-medium disabled:opacity-60 lg:h-10">{t.enviarMensaje}</button>
+    <p id="contacto-estado" role="status" class="text-ink empty:hidden"></p>
+  </form>
+</ConPerfil>
+
+<script>
+  const form = document.getElementById('contacto') as HTMLFormElement;
+  const estado = document.getElementById('contacto-estado')!;
+  const boton = form.querySelector('button')!;
+
+  function avisar(texto: string) {
+    estado.textContent = texto;
+    estado.scrollIntoView({ block: 'nearest' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    boton.disabled = true;
+    avisar(form.dataset.enviando!);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      if (!res.ok) throw new Error();
+      form.reset();
+      avisar(form.dataset.enviado!);
+    } catch {
+      avisar(form.dataset.error!);
+    } finally {
+      boton.disabled = false;
+    }
+  });
+</script>

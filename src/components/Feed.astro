@@ -1,0 +1,74 @@
+---
+import { usarIdioma } from '../lib/i18n';
+import { getNotas, getProyectos, secciones } from '../lib/proyectos';
+import NotaCard from './NotaCard.astro';
+import ProjectCard from './ProjectCard.astro';
+
+const { idioma, t, ruta } = usarIdioma(Astro.url);
+const proyectos = await getProyectos(idioma);
+const notas = await getNotas(idioma);
+/** Pestaña con la que carga el inicio. Lo demás llega oculto en el HTML, sin parpadeo. */
+const inicial = 'caso';
+const tabs = [
+  { id: 'todo', texto: t.todo },
+  { id: 'caso', texto: t.casos },
+  { id: 'nota', texto: t.notasBlog },
+  { id: 'archivo', texto: t.archivo },
+];
+---
+
+<div class="flex min-w-0 flex-col gap-4 lg:gap-6" id="feed">
+  <div class="hidden gap-6 border-b border-line lg:flex" role="group" aria-label={t.filtrar}>
+    {
+      tabs.map(({ id, texto }) => (
+        <button
+          type="button"
+          data-filtro={id}
+          aria-pressed={id === inicial ? 'true' : 'false'}
+          class="border-b-2 border-transparent px-1 pt-3 pb-2.5 text-ui font-medium hover:text-accent aria-pressed:border-accent aria-pressed:text-ink"
+        >
+          {texto}
+        </button>
+      ))
+    }
+  </div>
+  <p class="font-mono text-meta font-medium lg:hidden">:: {t.casos}</p>
+  <ul class="flex flex-col gap-4 lg:gap-5">
+    {
+      proyectos.map((proyecto, i) => (
+        <li data-tipo={secciones(proyecto.data).join(' ')} hidden={!secciones(proyecto.data).includes(inicial)}>
+          <ProjectCard proyecto={proyecto} prioridad={i < 2} />
+        </li>
+      ))
+    }
+    {
+      notas.map((nota) => (
+        <li data-tipo="nota" hidden>
+          <NotaCard nota={nota} />
+        </li>
+      ))
+    }
+  </ul>
+  <p id="feed-vacio" class="tarjeta p-5" hidden>{t.sinNotas}</p>
+  <a href={ruta('/proyectos')} class="enlace self-start py-2 text-ui font-medium lg:hidden">{t.verTodosProyectos} »</a>
+</div>
+
+<script>
+  const feed = document.getElementById('feed')!;
+  const botones = feed.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+  const items = feed.querySelectorAll<HTMLElement>('[data-tipo]');
+  const vacio = document.getElementById('feed-vacio')!;
+
+  botones.forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const filtro = boton.dataset.filtro!;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+      let visibles = 0;
+      items.forEach((item) => {
+        item.hidden = filtro !== 'todo' && !item.dataset.tipo!.split(' ').includes(filtro);
+        if (!item.hidden) visibles++;
+      });
+      vacio.hidden = visibles > 0;
+    }),
+  );
+</script>

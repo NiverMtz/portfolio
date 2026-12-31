@@ -1,0 +1,12 @@
+---
+import { usarIdioma } from '../lib/i18n';
+import { perfil } from '../lib/sitio';
+import Icon from './Icon.astro';
+const { class: clase } = Astro.props;
+const { idioma, t } = usarIdioma(Astro.url);
+---
+
+<a href={perfil[idioma].cv} class:list={['bisel flex h-11 items-center justify-center gap-2 rounded-md px-4 text-ui font-medium whitespace-nowrap hover:brightness-97 active:hundido lg:h-10', clase]}>
+  <Icon name="download" class="size-4" />
+  {t.descargarCV}
+</a>

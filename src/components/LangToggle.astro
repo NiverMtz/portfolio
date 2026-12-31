@@ -1,0 +1,29 @@
+---
+import { idiomas, rutaEn, usarIdioma } from '../lib/i18n';
+
+/** Mismo estilo que el botón de tema, pero son links: cada idioma tiene su propia página. */
+const { idioma, t, actual } = usarIdioma(Astro.url);
+const nombres = { es: 'Español', en: 'English' };
+// La página 404 no tiene versión en otro idioma.
+const destino = actual.startsWith('/404') ? '/' : actual;
+---
+
+<div role="group" aria-label={t.idioma} class="flex h-11 w-[87px] shrink-0 font-mono text-meta font-medium lg:h-9 lg:w-[71px]">
+  {
+    idiomas.map((codigo) => (
+      <a
+        href={rutaEn(codigo, destino)}
+        hreflang={codigo}
+        lang={codigo}
+        aria-label={nombres[codigo]}
+        aria-current={codigo === idioma ? 'true' : undefined}
+        class:list={[
+          'flex h-full flex-1 items-center justify-center first:-mr-px first:rounded-l-xs last:rounded-r-xs',
+          codigo === idioma ? 'hundido text-accent' : 'bisel',
+        ]}
+      >
+        {codigo.toUpperCase()}
+      </a>
+    ))
+  }
+</div>

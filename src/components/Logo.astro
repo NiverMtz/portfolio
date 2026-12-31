@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import claro from '../assets/logo-claro.png';
+import oscuro from '../assets/logo-oscuro.png';
+import { usarIdioma } from '../lib/i18n';
+
+const { t, ruta } = usarIdioma(Astro.url);
+const clase = 'h-10 w-auto lg:h-11';
+---
+
+<a href={ruta('/')} aria-label={t.irInicio} class="shrink-0">
+  <Image src={claro} alt="" width={216} loading="eager" class:list={[clase, 'dark:hidden']} />
+  <Image src={oscuro} alt="" width={216} loading="eager" class:list={[clase, 'hidden dark:block']} />
+</a>
