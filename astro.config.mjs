@@ -17,7 +17,13 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
   // Rutas del sitio anterior
-  redirects: { '/landing': '/', '/projects': '/proyectos' },
+  redirects: {
+    '/landing': '/',
+    '/projects': '/proyectos',
+    // El CV vive en su propio repo. Los PDF que antes estaban aquí llevan al vigente.
+    '/assets/resume_niver_martinez.pdf': 'https://cv.nivermtz.dev/download',
+    '/assets/NiverMartinez-Resume.pdf': 'https://cv.nivermtz.dev/en',
+  },
   env: {
     schema: {
       ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
