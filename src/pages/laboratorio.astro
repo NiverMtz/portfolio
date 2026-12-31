@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import ConPerfil from '../layouts/ConPerfil.astro';
+import { periodo } from '../lib/fecha';
 import { getProyectos } from '../lib/proyectos';
 
 const piezas = (await getProyectos()).filter((p) => p.data.categoria === 'archivo');
@@ -14,7 +15,7 @@ const piezas = (await getProyectos()).filter((p) => p.data.categoria === 'archiv
           <Image src={data.portada} alt="" width={540} height={344} class="aspect-[176/112] w-full rounded-md border border-line object-cover object-top" />
           <p class="flex flex-wrap items-center gap-x-2">
             <a href={`/proyectos/${id}`} class="enlace text-ui font-semibold">{data.titulo}</a>
-            <span class="font-mono text-tag text-ink-3">{data.anio}</span>
+            <span class="font-mono text-tag text-ink-3">{periodo(data)}</span>
           </p>
           <p>{data.resumen}</p>
         </li>

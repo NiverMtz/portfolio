@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Diagrama from './Diagrama.astro';
+import { periodo } from '../lib/fecha';
 import type { Proyecto } from '../lib/proyectos';
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
   prioridad?: boolean;
 }
 const { proyecto, prioridad = false } = Astro.props;
-const { titulo, anio, stack, reto, resultado, portada, encuadre, diagrama } = proyecto.data;
+const { titulo, stack, reto, resultado, portada, encuadre, diagrama } = proyecto.data;
 const filas = [
   { etiqueta: 'Reto', texto: reto },
   ...(resultado ? [{ etiqueta: 'Impacto', texto: resultado }] : []),
@@ -42,7 +43,7 @@ const filas = [
       >
         {titulo}
       </a>
-      <span class="font-mono text-meta text-ink-3">{anio}</span>
+      <span class="font-mono text-meta text-ink-3">{periodo(proyecto.data)}</span>
     </h2>
     <p class="font-mono text-tag lg:text-meta">{stack.join(' | ')}</p>
   </div>

@@ -96,7 +96,7 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
 
       {
         proyecto.body?.trim() && (
-          <div class="prosa">
+          <div class="prosa" id="cuerpo">
             <Content />
           </div>
         )
@@ -149,3 +149,14 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
     </article>
   </div>
 </Base>
+
+<script>
+  // Las imágenes con detalle se abren a tamaño completo, útil sobre todo en mobile.
+  document.querySelectorAll<HTMLImageElement>('#cuerpo img').forEach((img) => {
+    const enlace = document.createElement('a');
+    enlace.href = img.src;
+    enlace.setAttribute('aria-label', `Ampliar: ${img.alt}`);
+    img.replaceWith(enlace);
+    enlace.append(img);
+  });
+</script>

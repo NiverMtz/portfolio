@@ -1,4 +1,5 @@
 import { sitio } from './sitio';
+import { periodo } from './fecha';
 import type { Proyecto } from './proyectos';
 
 export interface Mensaje {
@@ -26,7 +27,7 @@ export function limpiarMensajes(raw: unknown): Mensaje[] {
 
 function describir({ data, body }: Proyecto): string {
   return [
-    `## ${data.titulo} (${data.anio})`,
+    `## ${data.titulo} (${periodo(data)})`,
     data.resumen,
     data.rol && `Rol: ${data.rol}`,
     `Reto: ${data.reto}`,

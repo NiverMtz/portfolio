@@ -1,6 +1,6 @@
 ---
 import type { Proyecto } from '../lib/proyectos';
-import { fecha } from '../lib/fecha';
+import { fecha, periodo } from '../lib/fecha';
 import type { DatosRepo } from '../lib/repo';
 
 interface Props {
@@ -8,11 +8,11 @@ interface Props {
   datosRepo: DatosRepo | null;
 }
 const { proyecto, datosRepo } = Astro.props;
-const { anio, rol, tipo, stack, demo, repo, repoPrivado, nota } = proyecto.data;
+const { desde, rol, tipo, stack, demo, repo, repoPrivado, nota } = proyecto.data;
 const enlazarCodigo = repo && !repoPrivado && !datosRepo?.privado;
 
 const datos = [
-  ['Año', String(anio)],
+  [desde ? 'Años' : 'Año', periodo(proyecto.data)],
   ['Rol', rol],
   ['Tipo', tipo],
   ['Stack', stack.join(' | ')],

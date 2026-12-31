@@ -149,13 +149,20 @@
 
 /* Texto escrito en Markdown */
 @utility prosa {
-  @apply max-w-[680px] text-body text-ink-2;
+  @apply text-body text-ink-2;
+  /* El texto va a ancho de lectura; las imágenes, a todo el ancho. */
+  & > :not(:has(img)) {
+    max-width: 680px;
+  }
   & > * + * {
     margin-top: 16px;
   }
   & :is(h2, h3) {
     @apply font-mono text-sub font-medium text-ink;
     margin-top: 32px;
+  }
+  & > :first-child {
+    margin-top: 0;
   }
   & h2::before {
     content: ':: ';
@@ -181,6 +188,6 @@
     @apply overflow-x-auto rounded-md p-4 font-mono text-meta;
   }
   & img {
-    @apply rounded-md border border-line;
+    @apply h-auto w-full rounded-md border border-line;
   }
 }

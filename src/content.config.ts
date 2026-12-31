@@ -11,6 +11,8 @@ const proyectos = defineCollection({
     z.object({
       titulo: z.string(),
       anio: z.number().int(),
+      /** Primer año, si duró varios: con anio 2026 se muestra "2022–2026". */
+      desde: z.number().int().optional(),
       /** "caso" = caso de estudio, "archivo" = Archivo (2020-2023) */
       categoria: z.enum(['caso', 'archivo']),
       resumen: z.string(),

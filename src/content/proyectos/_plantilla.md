@@ -12,6 +12,7 @@ hice:
 portada: ../../assets/proyectos/mi-proyecto.jpg
 
 # --- Todo lo de abajo es opcional. Si falta, esa parte no se muestra. ---
+# desde: 2024 # si duró varios años, se muestra como 2024–2026
 # resultado: Qué cambió gracias al proyecto. Mejor con un número.
 # encuadre: completo # muestra la portada entera en la card, sin recortarla
 # diagrama: [Angular, API, Base de datos] # dibuja la arquitectura en lugar de la portada
@@ -27,3 +28,4 @@ portada: ../../assets/proyectos/mi-proyecto.jpg
 ---
 
 Texto libre opcional, para contar más. Aparece después de "Qué hice".
+Usa `## Título` para abrir secciones y `![descripción](../../assets/proyectos/imagen.jpg)` para poner imágenes.
