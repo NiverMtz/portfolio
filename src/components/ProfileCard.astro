@@ -5,6 +5,7 @@ import { sitio } from '../lib/sitio';
 import BotonCV from './BotonCV.astro';
 import Icon from './Icon.astro';
 import Social from './Social.astro';
+import Texto from './Texto.astro';
 
 interface Props {
   /** "mini" es la versión corta de la página de proyecto. */
@@ -49,21 +50,21 @@ const { variante = 'completa' } = Astro.props;
         />
         <p class="self-start lg:mt-3 lg:text-sub lg:font-semibold lg:text-ink">{sitio.rol}</p>
       </div>
-      <p class="lg:hidden">{sitio.bio.slice(0, 2).join(' ')}</p>
+      <p class="lg:hidden"><Texto texto={sitio.bio.slice(0, 2).join(' ')} /></p>
       <div class="flex flex-col gap-1 rounded-md bg-accent-soft p-3">
         <p class="flex items-center gap-2 font-mono text-tag text-accent">
           <span class="size-1.5 rounded-full bg-accent" />
           Ahora mismo
         </p>
         {sitio.ahora.map((linea) => (
-          <p class="text-ui font-medium text-ink">{linea}</p>
+          <p class="text-ui font-medium text-ink"><Texto texto={linea} /></p>
         ))}
       </div>
       <ul class="hidden flex-col gap-2 lg:flex">
         {sitio.bio.map((punto) => (
           <li class="flex gap-2">
             <Icon name="check" class="mt-[3px] size-4 text-accent" />
-            {punto}
+            <span><Texto texto={punto} /></span>
           </li>
         ))}
       </ul>

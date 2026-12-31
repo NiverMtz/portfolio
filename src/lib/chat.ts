@@ -1,3 +1,4 @@
+import { sinEnlaces } from './enlaces';
 import { sitio } from './sitio';
 import { periodo } from './fecha';
 import type { Proyecto } from './proyectos';
@@ -62,9 +63,9 @@ Reglas:
 
 # Perfil
 ${sitio.nombre}, ${sitio.rol}.
-${sitio.bio.join('\n')}
+${sitio.bio.map(sinEnlaces).join('\n')}
 Stack principal: ${sitio.stack.join(', ')}.
-Ahora mismo: ${sitio.ahora.join('. ')}.
+Ahora mismo: ${sitio.ahora.map(sinEnlaces).join('. ')}.
 Contacto: el formulario del sitio, en https://${sitio.dominio}/contacto. CV: ${sitio.cv}
 
 # Proyectos
