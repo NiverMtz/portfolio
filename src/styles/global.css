@@ -97,6 +97,11 @@
 @layer base {
   html {
     scroll-padding-top: 88px;
+    /* El dock flota abajo hasta lg: lo que se enfoca o se desplaza queda por encima. */
+    scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    @variant lg {
+      scroll-padding-bottom: 24px;
+    }
   }
   body {
     @apply bg-page font-sans text-small text-ink-2 antialiased;

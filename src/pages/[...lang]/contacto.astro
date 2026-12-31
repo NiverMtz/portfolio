@@ -39,10 +39,15 @@ const campo = 'hundido w-full rounded-xs px-3 py-2 text-[16px]/[24px] text-ink p
   const estado = document.getElementById('contacto-estado')!;
   const boton = form.querySelector('button')!;
 
+  function avisar(texto: string) {
+    estado.textContent = texto;
+    estado.scrollIntoView({ block: 'nearest' });
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     boton.disabled = true;
-    estado.textContent = form.dataset.enviando!;
+    avisar(form.dataset.enviando!);
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -51,9 +56,9 @@ const campo = 'hundido w-full rounded-xs px-3 py-2 text-[16px]/[24px] text-ink p
       });
       if (!res.ok) throw new Error();
       form.reset();
-      estado.textContent = form.dataset.enviado!;
+      avisar(form.dataset.enviado!);
     } catch {
-      estado.textContent = form.dataset.error!;
+      avisar(form.dataset.error!);
     } finally {
       boton.disabled = false;
     }
