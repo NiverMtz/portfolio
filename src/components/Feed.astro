@@ -5,6 +5,8 @@ import ProjectCard from './ProjectCard.astro';
 
 const proyectos = await getProyectos();
 const notas = await getNotas();
+/** Pestaña con la que carga el inicio. Lo demás llega oculto en el HTML, sin parpadeo. */
+const inicial = 'caso';
 const tabs = [
   { id: 'todo', texto: 'Todo' },
   { id: 'caso', texto: 'Casos de Estudio' },
@@ -16,11 +18,11 @@ const tabs = [
 <div class="flex min-w-0 flex-col gap-4 lg:gap-6" id="feed">
   <div class="hidden gap-6 border-b border-line lg:flex" role="group" aria-label="Filtrar">
     {
-      tabs.map(({ id, texto }, i) => (
+      tabs.map(({ id, texto }) => (
         <button
           type="button"
           data-filtro={id}
-          aria-pressed={i === 0 ? 'true' : 'false'}
+          aria-pressed={id === inicial ? 'true' : 'false'}
           class="border-b-2 border-transparent px-1 pt-3 pb-2.5 text-ui font-medium hover:text-accent aria-pressed:border-accent aria-pressed:text-ink"
         >
           {texto}
@@ -28,24 +30,25 @@ const tabs = [
       ))
     }
   </div>
-  <p class="font-mono text-meta font-medium lg:hidden">:: Proyectos</p>
+  <p class="font-mono text-meta font-medium lg:hidden">:: Casos de Estudio</p>
   <ul class="flex flex-col gap-4 lg:gap-5">
     {
       proyectos.map((proyecto, i) => (
-        <li data-tipo={proyecto.data.categoria}>
+        <li data-tipo={proyecto.data.categoria} hidden={proyecto.data.categoria !== inicial}>
           <ProjectCard proyecto={proyecto} prioridad={i < 2} />
         </li>
       ))
     }
     {
       notas.map((nota) => (
-        <li data-tipo="nota">
+        <li data-tipo="nota" hidden>
           <NotaCard nota={nota} />
         </li>
       ))
     }
   </ul>
   <p id="feed-vacio" class="tarjeta p-5" hidden>Todavía no hay notas publicadas.</p>
+  <a href="/proyectos" class="enlace self-start py-2 text-ui font-medium lg:hidden">Ver todos los proyectos »</a>
 </div>
 
 <script>

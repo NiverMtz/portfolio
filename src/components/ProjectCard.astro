@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Diagrama from './Diagrama.astro';
 import type { Proyecto } from '../lib/proyectos';
 
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
   prioridad?: boolean;
 }
 const { proyecto, prioridad = false } = Astro.props;
-const { titulo, anio, stack, reto, resultado, portada } = proyecto.data;
+const { titulo, anio, stack, reto, resultado, portada, encuadre, diagrama } = proyecto.data;
 const filas = [
   { etiqueta: 'Reto', texto: reto },
   ...(resultado ? [{ etiqueta: 'Impacto', texto: resultado }] : []),
@@ -17,14 +18,22 @@ const filas = [
 <article
   class="tarjeta grid grid-cols-[80px_1fr] items-center gap-x-3 gap-y-4 p-4 lg:grid-cols-[240px_1fr] lg:grid-rows-[auto_auto] lg:gap-x-6 lg:gap-y-3 lg:p-5"
 >
-  <Image
-    src={portada}
-    alt=""
-    width={480}
-    height={360}
-    loading={prioridad ? 'eager' : 'lazy'}
-    class="size-20 rounded-md border border-line object-cover object-top lg:row-span-2 lg:h-[180px] lg:w-[240px]"
-  />
+  <div class="size-20 overflow-hidden rounded-md border border-line bg-muted lg:row-span-2 lg:h-[180px] lg:w-[240px]">
+    {
+      diagrama ? (
+        <Diagrama capas={diagrama} />
+      ) : (
+        <Image
+          src={portada}
+          alt=""
+          width={480}
+          height={encuadre === 'completo' ? undefined : 360}
+          loading={prioridad ? 'eager' : 'lazy'}
+          class:list={['size-full', encuadre === 'completo' ? 'object-contain' : 'object-cover object-top']}
+        />
+      )
+    }
+  </div>
   <div class="flex min-w-0 flex-col gap-1 lg:self-end">
     <h2 class="flex flex-wrap items-center gap-x-2">
       <a
@@ -42,7 +51,7 @@ const filas = [
       filas.map(({ etiqueta, texto }) => (
         <div class="flex gap-2">
           <dt class="w-[60px] shrink-0 font-mono text-tag/[22px] text-ink-3">{etiqueta}</dt>
-          <dd class="line-clamp-4 min-w-0 flex-1 lg:line-clamp-2" title={texto}>{texto}</dd>
+          <dd class="min-w-0 flex-1">{texto}</dd>
         </div>
       ))
     }

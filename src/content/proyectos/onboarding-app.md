@@ -10,7 +10,8 @@ hice:
   - Desacoplé los componentes que hacen de puente con la capa nativa de Android.
   - Aislé servicios para la comunicación entre el backend y los plugins nativos.
   - Refiné el uso de control flow, Signals y RxJS, con suscripciones controladas para reducir memory leaks.
-resultado: Despliegues modulares independientes, mayor escalabilidad y una experiencia de usuario más fluida.
+resultado: Reducción de memory leaks con Signals y suscripciones RxJS controladas, desacoplando el bridge nativo de Android (Kotlin/OpenCV/CameraX) para despliegues independientes sin tocar el WebView legacy.
 portada: ../../assets/proyectos/onboarding-app.jpg
+diagrama: [Angular + Signals, Cordova Bridge, Android / Kotlin / OpenCV]
 nota: Código privado (NDA)
 ---

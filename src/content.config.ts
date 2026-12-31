@@ -22,6 +22,10 @@ const proyectos = defineCollection({
       rol: z.string().optional(),
       tipo: z.string().optional(),
       portada: image(),
+      /** En las cards: "recortar" llena el espacio, "completo" muestra la portada entera. */
+      encuadre: z.enum(['recortar', 'completo']).default('recortar'),
+      /** Capas de la arquitectura. Si está, el diagrama se dibuja en lugar de la portada. */
+      diagrama: z.array(z.string()).min(2).max(4).optional(),
       capturas: z.array(z.object({ imagen: image(), pie: z.string() })).default([]),
       demo: z.url().optional(),
       /** URL del repo en GitHub, GitLab u otro. De los dos primeros se leen datos al compilar. */

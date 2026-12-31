@@ -1,6 +1,7 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
+import Diagrama from '../../components/Diagrama.astro';
 import Icon from '../../components/Icon.astro';
 import ProfileCard from '../../components/ProfileCard.astro';
 import ProjectFacts from '../../components/ProjectFacts.astro';
@@ -21,7 +22,7 @@ interface Props {
   siguiente: Proyecto;
 }
 const { proyecto, siguiente } = Astro.props;
-const { titulo, resumen, reto, hice, resultado, portada, capturas, repo } = proyecto.data;
+const { titulo, resumen, reto, hice, resultado, portada, diagrama, capturas, repo } = proyecto.data;
 const datosRepo = repo ? await leerRepo(repo) : null;
 const { Content } = await render(proyecto);
 const og = await getImage({ src: portada, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
@@ -51,14 +52,22 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
         <p class="text-body">{resumen}</p>
       </header>
 
-      <Image
-        src={portada}
-        alt={`Portada de ${titulo}`}
-        widths={[480, 840, 1600]}
-        sizes="(min-width: 1024px) 840px, 100vw"
-        loading="eager"
-        class="aspect-video w-full rounded-md border border-line object-cover object-top"
-      />
+      {
+        diagrama ? (
+          <div class="aspect-video w-full overflow-hidden rounded-md border border-line">
+            <Diagrama capas={diagrama} />
+          </div>
+        ) : (
+          <Image
+            src={portada}
+            alt={`Portada de ${titulo}`}
+            widths={[480, 840, 1600]}
+            sizes="(min-width: 1024px) 840px, 100vw"
+            loading="eager"
+            class="aspect-video w-full rounded-md border border-line object-cover object-top"
+          />
+        )
+      }
 
       <div class="lg:hidden">
         <ProjectFacts proyecto={proyecto} datosRepo={datosRepo} />

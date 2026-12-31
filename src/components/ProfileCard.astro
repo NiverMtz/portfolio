@@ -25,7 +25,7 @@ const { variante = 'completa' } = Astro.props;
       <BotonCV />
     </section>
   ) : (
-    <section aria-label="Perfil" class="tarjeta flex flex-col gap-4 p-4 lg:gap-5 lg:p-6">
+    <section aria-label="Perfil" class="tarjeta flex flex-col gap-4 p-4 lg:p-5">
       <div class="grid grid-cols-[72px_1fr] items-center gap-x-3 gap-y-1 lg:block">
         <Image
           src={foto}
@@ -45,11 +45,20 @@ const { variante = 'completa' } = Astro.props;
           width={544}
           height={408}
           loading="eager"
-          class="mt-5 hidden aspect-4/3 w-full rounded-md border border-line object-cover lg:block"
+          class="mt-3 hidden h-[168px] w-full rounded-md border border-line object-cover lg:block"
         />
-        <p class="self-start lg:mt-5 lg:text-sub lg:font-semibold lg:text-ink">{sitio.rol}</p>
+        <p class="self-start lg:mt-3 lg:text-sub lg:font-semibold lg:text-ink">{sitio.rol}</p>
       </div>
       <p class="lg:hidden">{sitio.bio.slice(0, 2).join(' ')}</p>
+      <div class="flex flex-col gap-1 rounded-md bg-accent-soft p-3">
+        <p class="flex items-center gap-2 font-mono text-tag text-accent">
+          <span class="size-1.5 rounded-full bg-accent" />
+          Ahora mismo
+        </p>
+        {sitio.ahora.map((linea) => (
+          <p class="text-ui font-medium text-ink">{linea}</p>
+        ))}
+      </div>
       <ul class="hidden flex-col gap-2 lg:flex">
         {sitio.bio.map((punto) => (
           <li class="flex gap-2">
@@ -58,14 +67,7 @@ const { variante = 'completa' } = Astro.props;
           </li>
         ))}
       </ul>
-      <p class="hidden font-mono text-meta lg:block">{sitio.stack.join(' | ')}</p>
-      <div class="flex flex-col gap-1 rounded-md bg-accent-soft p-3">
-        <p class="flex items-center gap-2 font-mono text-tag text-accent">
-          <span class="size-1.5 rounded-full bg-accent" />
-          Ahora mismo
-        </p>
-        <p class="text-ui font-medium text-ink">{sitio.ahora}</p>
-      </div>
+      <p class="hidden font-mono text-meta lg:block">{sitio.stack.join('\u00a0| ')}</p>
       <div class="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3">
         <Social />
         <BotonCV class="flex-1 lg:flex-none" />

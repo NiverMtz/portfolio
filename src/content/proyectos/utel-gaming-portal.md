@@ -6,14 +6,15 @@ resumen: Portal de cultura gaming para la comunidad de UTEL, con un generador de
 stack: [Vue.js, PrimeVue, Node.js, OpenAI API]
 rol: Desarrollo frontend
 tipo: App web · Servicio social
-reto: Dar a la comunidad gamer de la universidad un solo lugar para noticias y torneos, y automatizar con IA la creación de GDDs como valor diferencial.
+reto: Arquitectura full stack (Vue.js + Node.js) integrando la API de OpenAI para estructurar GDDs desde prompts en tiempo real.
 hice:
   - Construí la interfaz responsiva con Vue 3, Vite y PrimeVue, con vistas de inicio, noticias, torneos, equipo y generador de GDD.
   - Conecté noticias y equipo a una API REST con Axios, para que su contenido no viva dentro del código.
   - Armé el generador de GDD con un formulario validado con Zod que pide plataforma, género, arte y motor, y entrega el documento en PDF.
   - Preparé la página del primer torneo de League of Legends, con sus reglas y el registro de equipos.
-resultado: Prueba de concepto desplegada y presentada ante la comunidad académica en las conferencias de fin de ciclo, como propuesta de servicio social técnico.
+resultado: Desplegado como POC funcional y validado en conferencias universitarias.
 portada: ../../assets/proyectos/utel-gaming-portal.jpg
+encuadre: completo
 capturas:
   - imagen: ../../assets/proyectos/utel-inicio.jpg
     pie: Inicio

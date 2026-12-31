@@ -63,7 +63,7 @@ Reglas:
 ${sitio.nombre}, ${sitio.rol}.
 ${sitio.bio.join('\n')}
 Stack principal: ${sitio.stack.join(', ')}.
-Ahora mismo: ${sitio.ahora}.
+Ahora mismo: ${sitio.ahora.join('. ')}.
 Contacto: el formulario del sitio, en https://${sitio.dominio}/contacto. CV: ${sitio.cv}
 
 # Proyectos

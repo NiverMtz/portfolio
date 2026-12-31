@@ -5,12 +5,15 @@ export const sitio = {
   descripcion:
     'Portafolio de Niver Martínez, Full Stack LLM Developer y Software Engineer: proyectos con Angular, TypeScript, RxJS e integración de IA.',
   bio: [
-    'Más de 6 años en front-end, con foco en Angular y TypeScript.',
-    'Integro LLMs en aplicaciones web empresariales.',
-    'De apps híbridas a dashboards empresariales.',
+    'Más de 6 años en front-end y mobile con foco en Angular (13–20), TypeScript, Signals y RxJS.',
+    'Integración de LLMs en soluciones web empresariales y prototipado con Astro, Tailwind CSS y Node.js.',
+    'De apps híbridas con bridges nativos (Ionic/Cordova/Kotlin) a dashboards de alta concurrencia.',
   ],
-  stack: ['Angular', 'TypeScript', 'RxJS', 'Signals', 'Astro', 'Node.js', 'LLMs'],
-  ahora: 'Construyendo con LLMs @ Accenture',
+  stack: ['Angular', 'TypeScript', 'RxJS', 'Signals', 'Ionic / Cordova', 'Kotlin', 'Astro', 'Node.js', 'LLMs', 'OpenCV'],
+  ahora: [
+    'Full Stack LLM Developer en Accenture México',
+    'Maestría en Dirección e Ingeniería de Software (UTEL)',
+  ],
   cv: 'https://cv.nivermtz.dev/download',
   github: 'https://github.com/NiverMtz',
   linkedin: 'https://www.linkedin.com/in/niver-mtz/',

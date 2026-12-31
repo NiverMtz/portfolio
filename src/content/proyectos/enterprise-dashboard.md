@@ -10,7 +10,7 @@ hice:
   - Migré la plataforma a una arquitectura con Angular Standalone Components.
   - Optimicé los flujos de estado con RxJS.
   - Estandaricé la capa visual con PrimeNG y PrimeFlex.
-resultado: Despliegues modulares independientes, mayor escalabilidad y una experiencia de usuario más fluida.
+resultado: Migración a Angular Standalone Components aislando módulos críticos de nóminas y transacciones, eliminando dependencias cruzadas entre equipos durante los releases.
 portada: ../../assets/proyectos/enterprise-dashboard.jpg
 nota: Código privado (NDA)
 ---
