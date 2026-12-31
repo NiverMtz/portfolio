@@ -36,6 +36,16 @@ Un repo privado nunca se enlaza en el sitio ni en el Chat IA.
 
 Los datos se actualizan en cada publicación. Para refrescarlos sin hacer cambios, programa un deploy hook.
 
+## Español e inglés
+
+El español vive en la raíz y el inglés en `/en`, con las mismas rutas. Los textos salen de tres lugares:
+
+- **Fichas y notas:** la versión en inglés va en la carpeta `en/`, con el mismo nombre de archivo. Copia su `_plantilla.md`; solo lleva textos, lo demás se toma de la ficha en español. Si falta, en `/en` aparece el texto en español con la marca "In Spanish".
+- **Interfaz** (menús, botones, formulario, chat): `src/lib/i18n.ts`. Si falta una traducción, `npm run check` lo avisa.
+- **Perfil:** `src/lib/sitio.ts`.
+
+Si cambias un texto en español, cambia también su versión en inglés.
+
 ## Datos del perfil
 
 Bio, stack, "Ahora mismo", redes, CV, correo y ubicación están en `src/lib/sitio.ts`. Los colores, en `src/styles/global.css`.

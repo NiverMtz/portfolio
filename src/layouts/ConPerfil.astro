@@ -1,5 +1,6 @@
 ---
 import ProfileCard from '../components/ProfileCard.astro';
+import { usarIdioma } from '../lib/i18n';
 import Base from './Base.astro';
 
 /** Páginas interiores: contenido con encabezado, y el perfil corto a un lado (abajo en mobile). */
@@ -11,6 +12,7 @@ interface Props {
   padre?: { titulo: string; href: string };
 }
 const { titulo, intro, descripcion = intro, padre } = Astro.props;
+const { t, ruta } = usarIdioma(Astro.url);
 ---
 
 <Base titulo={titulo} descripcion={descripcion}>
@@ -20,8 +22,8 @@ const { titulo, intro, descripcion = intro, padre } = Astro.props;
     </aside>
     <div class="flex min-w-0 flex-col gap-6 lg:gap-8">
       <header class="flex flex-col gap-3">
-        <nav aria-label="Ruta" class="flex flex-wrap gap-2 text-ui">
-          <a href="/" class="enlace font-medium">Inicio</a>
+        <nav aria-label={t.navRuta} class="flex flex-wrap gap-2 text-ui">
+          <a href={ruta('/')} class="enlace font-medium">{t.inicio}</a>
           <span class="font-mono text-meta text-ink-3">»</span>
           {
             padre && (

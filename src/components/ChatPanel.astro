@@ -1,15 +1,25 @@
 ---
+import { usarIdioma } from '../lib/i18n';
 import { getProyectos } from '../lib/proyectos';
 import Icon from './Icon.astro';
 
-const proyectos = (await getProyectos()).map((p) => ({ titulo: p.data.titulo, href: `/proyectos/${p.id}` }));
-const sugerencias = ['¿Qué stack usa?', 'Experiencia con Angular'];
+const { idioma, t, ruta } = usarIdioma(Astro.url);
+/** Lo que usa el script del navegador. */
+const datos = {
+  idioma,
+  proyectos: (await getProyectos(idioma)).map((p) => ({ titulo: p.data.titulo, href: ruta(`/proyectos/${p.id}`) })),
+  contacto: ruta('/contacto'),
+  escribiendo: t.chatEscribiendo,
+  verMas: t.chatVerMas,
+  error: t.chatError,
+  irContacto: t.chatIrContacto,
+};
 ---
 
 <dialog
   id="chat"
   aria-labelledby="chat-titulo"
-  data-proyectos={JSON.stringify(proyectos)}
+  data-datos={JSON.stringify(datos)}
   class="chat fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none flex-col rounded-t-lg border border-line bg-surface text-small text-ink-2 shadow-[0_16px_40px_-8px_#0f17291f] open:flex lg:inset-0 lg:m-auto lg:h-fit lg:max-h-[80dvh] lg:w-[640px] lg:rounded-lg"
 >
   <div id="chat-asa" class="flex touch-none justify-center pt-3 pb-1 lg:hidden">
@@ -18,28 +28,28 @@ const sugerencias = ['¿Qué stack usa?', 'Experiencia con Angular'];
   <header class="flex items-center gap-3 border-b border-line px-4 py-3 lg:px-6 lg:py-4">
     <Icon name="sparkles" class="size-5 text-accent" />
     <h2 id="chat-titulo" class="flex flex-1 items-center gap-2">
-      <span class="text-sub font-semibold text-ink">Pregúntame</span>
+      <span class="text-sub font-semibold text-ink">{t.chatTitulo}</span>
       <span class="font-mono text-tag text-ink-3">:: Chat LLM</span>
     </h2>
-    <button type="button" id="chat-cerrar" aria-label="Cerrar" class="flex size-11 items-center justify-center rounded-md border border-line hover:text-accent lg:size-10">
+    <button type="button" id="chat-cerrar" aria-label={t.cerrar} class="flex size-11 items-center justify-center rounded-md border border-line hover:text-accent lg:size-10">
       <Icon name="x" />
     </button>
   </header>
 
   <div id="chat-mensajes" class="flex min-h-0 flex-1 flex-col items-start gap-4 overflow-y-auto overscroll-contain px-4 py-5 lg:p-6" aria-live="polite">
-    <p class="burbuja">Hola, soy el asistente del portafolio. Puedo contarte sobre los proyectos, el stack y la experiencia de Niver.</p>
+    <p class="burbuja">{t.chatHola}</p>
   </div>
 
   <div class="flex flex-col gap-3 px-4 pb-8 lg:px-6 lg:pb-6">
     <div class="flex flex-wrap gap-x-4 gap-y-1 text-ui font-medium">
       {
-        sugerencias.map((texto) => (
+        t.chatSugerencias.map((texto) => (
           <button type="button" data-sugerencia class="enlace py-2">
             {texto}
           </button>
         ))
       }
-      <a href="/contacto" class="enlace py-2">Contactar a Niver</a>
+      <a href={ruta('/contacto')} class="enlace py-2">{t.chatContactar}</a>
     </div>
     <form id="chat-form" class="flex items-center gap-2 rounded-lg border border-line-strong bg-surface py-1 pr-1 pl-4 focus-within:border-accent">
       <input
@@ -48,15 +58,15 @@ const sugerencias = ['¿Qué stack usa?', 'Experiencia con Angular'];
         maxlength="1500"
         autocomplete="off"
         required
-        aria-label="Tu pregunta"
-        placeholder="Escribe tu pregunta…"
+        aria-label={t.chatPregunta}
+        placeholder={t.chatEjemplo}
         class="min-w-0 flex-1 bg-transparent text-[16px]/[22px] text-ink outline-none placeholder:text-ink-3 lg:text-small"
       />
-      <button type="submit" aria-label="Enviar" class="flex size-11 shrink-0 items-center justify-center rounded-md bg-inverse text-on-inverse disabled:opacity-50">
+      <button type="submit" aria-label={t.enviar} class="flex size-11 shrink-0 items-center justify-center rounded-md bg-inverse text-on-inverse disabled:opacity-50">
         <Icon name="arrow-up" />
       </button>
     </form>
-    <p class="text-caption font-medium text-ink-3">Respuestas generadas por IA. Pueden contener errores.</p>
+    <p class="text-caption font-medium text-ink-3">{t.chatAviso}</p>
   </div>
 </dialog>
 
@@ -93,12 +103,22 @@ const sugerencias = ['¿Qué stack usa?', 'Experiencia con Angular'];
     content: string;
   }
 
+  interface Datos {
+    idioma: string;
+    proyectos: { titulo: string; href: string }[];
+    contacto: string;
+    escribiendo: string;
+    verMas: string;
+    error: string;
+    irContacto: string;
+  }
+
   const chat = document.getElementById('chat') as HTMLDialogElement;
   const lista = document.getElementById('chat-mensajes')!;
   const form = document.getElementById('chat-form') as HTMLFormElement;
   const campo = form.elements.namedItem('pregunta') as HTMLInputElement;
   const enviar = form.querySelector('button')!;
-  const proyectos: { titulo: string; href: string }[] = JSON.parse(chat.dataset.proyectos!);
+  const datos: Datos = JSON.parse(chat.dataset.datos!);
   const historial: Mensaje[] = [];
   let ocupado = false;
 
@@ -126,13 +146,13 @@ const sugerencias = ['¿Qué stack usa?', 'Experiencia con Angular'];
     enviar.disabled = true;
     historial.push({ role: 'user', content: texto });
     agregar(texto, true);
-    const espera = agregar('Escribiendo…');
+    const espera = agregar(datos.escribiendo);
 
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: historial.slice(-10) }),
+        body: JSON.stringify({ idioma: datos.idioma, messages: historial.slice(-10) }),
       });
       const data = await res.json();
       if (!res.ok || !data.reply) throw new Error();
@@ -140,13 +160,13 @@ const sugerencias = ['¿Qué stack usa?', 'Experiencia con Angular'];
       historial.push({ role: 'assistant', content: data.reply });
       espera.textContent = data.reply;
       // Si habla de un solo proyecto, ofrece su página.
-      const citados = proyectos.filter((p) => data.reply.includes(p.titulo));
-      if (citados.length === 1) agregarEnlace(espera, citados[0].href, 'Ver más...');
+      const citados = datos.proyectos.filter((p) => data.reply.includes(p.titulo));
+      if (citados.length === 1) agregarEnlace(espera, citados[0].href, datos.verMas);
     } catch {
       // La pregunta fallida sale del historial para poder repetirla.
       historial.pop();
-      espera.textContent = 'No pude responder ahora mismo. Inténtalo de nuevo o escríbele a Niver.';
-      agregarEnlace(espera, '/contacto', 'Ir a contacto');
+      espera.textContent = datos.error;
+      agregarEnlace(espera, datos.contacto, datos.irContacto);
     } finally {
       ocupado = false;
       enviar.disabled = false;

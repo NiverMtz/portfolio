@@ -3,7 +3,8 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Los archivos que empiezan con "_" (como _plantilla.md) no se publican.
-const patron = '**/[^_]*.md';
+// La carpeta "en" de cada colección guarda las versiones en inglés, con el mismo nombre de archivo.
+const patron = '[^_]*.md';
 
 const proyectos = defineCollection({
   loader: glob({ base: './src/content/proyectos', pattern: patron }),
@@ -49,4 +50,30 @@ const notas = defineCollection({
   }),
 });
 
-export const collections = { proyectos, notas };
+// Las versiones en inglés solo llevan textos. Lo que falte se toma de la ficha en español.
+const proyectosEn = defineCollection({
+  loader: glob({ base: './src/content/proyectos/en', pattern: patron }),
+  schema: z.strictObject({
+    titulo: z.string().optional(),
+    resumen: z.string(),
+    reto: z.string(),
+    hice: z.array(z.string()).default([]),
+    resultado: z.string().optional(),
+    rol: z.string().optional(),
+    tipo: z.string().optional(),
+    nota: z.string().optional(),
+    /** Pies de las capturas, en el mismo orden que en español. */
+    pies: z.array(z.string()).default([]),
+  }),
+});
+
+const notasEn = defineCollection({
+  loader: glob({ base: './src/content/notas/en', pattern: patron }),
+  schema: z.strictObject({
+    titulo: z.string(),
+    resumen: z.string(),
+    temas: z.array(z.string()).optional(),
+  }),
+});
+
+export const collections = { proyectos, proyectosEn, notas, notasEn };

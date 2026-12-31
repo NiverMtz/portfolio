@@ -1,25 +1,26 @@
 ---
+import { usarIdioma } from '../lib/i18n';
 import Icon from './Icon.astro';
 
+const { t, ruta, actual } = usarIdioma(Astro.url);
 const items = [
-  { href: '/', texto: 'Inicio', icono: 'house' },
-  { href: '/proyectos', texto: 'Proyectos', icono: 'folder' },
-  { href: '/notas', texto: 'Notas', icono: 'notebook-pen' },
-  { href: '/laboratorio', texto: 'Lab', icono: 'flask-conical' },
+  { href: '/', texto: t.inicio, icono: 'house' },
+  { href: '/proyectos', texto: t.proyectos, icono: 'folder' },
+  { href: '/notas', texto: t.notas, icono: 'notebook-pen' },
+  { href: '/laboratorio', texto: t.lab, icono: 'flask-conical' },
 ];
-const ruta = Astro.url.pathname;
-const activo = (href: string) => (href === '/' ? ruta === '/' : ruta.startsWith(href));
+const activo = (href: string) => (href === '/' ? actual === '/' : actual.startsWith(href));
 const clase =
   'flex h-12 flex-1 flex-col items-center justify-center gap-1 rounded-md text-caption font-medium aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent';
 ---
 
 <nav
-  aria-label="Navegación móvil"
+  aria-label={t.navMovil}
   class="fixed inset-x-4 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[480px] rounded-dock border border-line bg-glass p-2 shadow-[0_8px_24px_-4px_#0f17291a] backdrop-blur-lg lg:hidden"
 >
   {
     items.map(({ href, texto, icono }) => (
-      <a href={href} class={clase} aria-current={activo(href) ? 'page' : undefined}>
+      <a href={ruta(href)} class={clase} aria-current={activo(href) ? 'page' : undefined}>
         <Icon name={icono} />
         {texto}
       </a>
@@ -27,6 +28,6 @@ const clase =
   }
   <button type="button" data-chat class={clase} aria-haspopup="dialog">
     <Icon name="sparkles" />
-    Chat IA
+    {t.chatBoton}
   </button>
 </nav>

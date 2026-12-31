@@ -16,7 +16,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ success: false, message: 'Chat not configured' }, 500);
   }
 
-  const messages = limpiarMensajes((await leerCuerpo(request)).messages);
+  const cuerpo = await leerCuerpo(request);
+  const idioma = cuerpo.idioma === 'en' ? 'en' : 'es';
+  const messages = limpiarMensajes(cuerpo.messages);
   if (messages.at(-1)?.role !== 'user') {
     return json({ success: false, message: 'Invalid conversation' }, 422);
   }
@@ -36,7 +38,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         model: MODELO,
         max_tokens: MAX_TOKENS,
         system: [
-          { type: 'text', text: crearPrompt(await getProyectos()), cache_control: { type: 'ephemeral' } },
+          { type: 'text', text: crearPrompt(await getProyectos(idioma), idioma), cache_control: { type: 'ephemeral' } },
         ],
         messages,
       }),

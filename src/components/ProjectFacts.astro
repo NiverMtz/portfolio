@@ -1,5 +1,6 @@
 ---
 import type { Proyecto } from '../lib/proyectos';
+import { usarIdioma } from '../lib/i18n';
 import { fecha, periodo } from '../lib/fecha';
 import type { DatosRepo } from '../lib/repo';
 
@@ -9,22 +10,23 @@ interface Props {
 }
 const { proyecto, datosRepo } = Astro.props;
 const { desde, rol, tipo, stack, demo, repo, repoPrivado, nota } = proyecto.data;
+const { t } = usarIdioma(Astro.url);
 const enlazarCodigo = repo && !repoPrivado && !datosRepo?.privado;
 
 const datos = [
-  [desde ? 'Años' : 'Año', periodo(proyecto.data)],
-  ['Rol', rol],
-  ['Tipo', tipo],
+  [desde ? t.anios : t.anio, periodo(proyecto.data)],
+  [t.rol, rol],
+  [t.tipo, tipo],
   ['Stack', stack.join(' | ')],
-  ['Código', datosRepo?.lenguajes.join(' | ')],
-  ['Activo', datosRepo && `Último cambio: ${fecha(datosRepo.actualizado)}`],
+  [t.codigo, datosRepo?.lenguajes.join(' | ')],
+  [t.activo, datosRepo && `${t.ultimoCambio} ${fecha(datosRepo.actualizado, t.locale)}`],
 ].filter((fila): fila is [string, string] => Boolean(fila[1]));
 ---
 
-<section aria-label="Ficha del proyecto" class="tarjeta flex flex-col gap-4 p-6">
+<section aria-label={t.fichaLargo} class="tarjeta flex flex-col gap-4 p-6">
   <p class="flex items-center gap-2">
-    <span class="text-heading font-semibold tracking-[-0.01em] text-ink">Ficha</span>
-    <span class="font-mono text-meta font-medium text-ink-3">:: Proyecto</span>
+    <span class="text-heading font-semibold tracking-[-0.01em] text-ink">{t.ficha}</span>
+    <span class="font-mono text-meta font-medium text-ink-3">:: {t.fichaDe}</span>
   </p>
   <dl class="flex flex-col gap-3 font-mono text-meta">
     {
@@ -39,8 +41,8 @@ const datos = [
   {
     (demo || enlazarCodigo || nota) && (
       <div class="flex flex-col items-start gap-2 border-t border-line pt-4 text-ui font-medium">
-        {demo && <a href={demo} class="enlace">Ver demo</a>}
-        {enlazarCodigo && <a href={repo} class="enlace">Ver código</a>}
+        {demo && <a href={demo} class="enlace">{t.verDemo}</a>}
+        {enlazarCodigo && <a href={repo} class="enlace">{t.verCodigo}</a>}
         {nota && <p class="font-normal">{nota}</p>}
       </div>
     )

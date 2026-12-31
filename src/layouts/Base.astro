@@ -6,21 +6,28 @@ import BottomDock from '../components/BottomDock.astro';
 import ChatPanel from '../components/ChatPanel.astro';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
-import { sitio } from '../lib/sitio';
+import { idiomas, rutaEn, usarIdioma } from '../lib/i18n';
+import { perfil, sitio } from '../lib/sitio';
 
 interface Props {
   titulo?: string;
   descripcion?: string;
   imagen?: string;
 }
-const { titulo, descripcion = sitio.descripcion, imagen = '/og.png' } = Astro.props;
+const { idioma, t, actual } = usarIdioma(Astro.url);
+const {
+  titulo,
+  descripcion = perfil[idioma].descripcion,
+  imagen = idioma === 'en' ? '/og-en.png' : '/og.png',
+} = Astro.props;
 const tituloCompleto = titulo ? `${titulo} — ${sitio.nombre}` : `${sitio.nombre} — ${sitio.rol}`;
 const url = new URL(Astro.url.pathname, Astro.site);
+const esError = actual.startsWith('/404');
 const imagenUrl = new URL(imagen, Astro.site);
 ---
 
 <!doctype html>
-<html lang="es" data-theme="light">
+<html lang={idioma} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -28,6 +35,16 @@ const imagenUrl = new URL(imagen, Astro.site);
     <meta name="description" content={descripcion} />
     <meta name="author" content={sitio.nombre} />
     <link rel="canonical" href={url} />
+    {
+      !esError && (
+        <>
+          {idiomas.map((codigo) => (
+            <link rel="alternate" hreflang={codigo} href={new URL(rutaEn(codigo, actual), Astro.site)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={new URL(actual, Astro.site)} />
+        </>
+      )
+    }
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -37,7 +54,7 @@ const imagenUrl = new URL(imagen, Astro.site);
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={url} />
-    <meta property="og:locale" content="es_MX" />
+    <meta property="og:locale" content={t.locale.replace('-', '_')} />
     <meta property="og:image" content={imagenUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
@@ -51,7 +68,7 @@ const imagenUrl = new URL(imagen, Astro.site);
     </script>
   </head>
   <body class="flex min-h-dvh flex-col">
-    <a href="#contenido" class="bisel sr-only z-50 rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Saltar al contenido</a>
+    <a href="#contenido" class="bisel sr-only z-50 rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t.saltar}</a>
     <Navbar />
     <main id="contenido" class="mx-auto w-full max-w-[1232px] flex-1 px-4 pt-4 pb-10 lg:pt-10 lg:pb-16">
       <slot />

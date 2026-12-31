@@ -1,25 +1,35 @@
 ---
-import ConPerfil from '../layouts/ConPerfil.astro';
+import ConPerfil from '../../layouts/ConPerfil.astro';
+import { rutasPorIdioma, usarIdioma } from '../../lib/i18n';
 
+export const getStaticPaths = rutasPorIdioma;
+
+const { t } = usarIdioma(Astro.url);
 const campo = 'hundido w-full rounded-xs px-3 py-2 text-[16px]/[24px] text-ink placeholder:text-ink-3 lg:text-small';
 ---
 
-<ConPerfil titulo="Contacto" intro="¿Tienes un proyecto en mente o quieres trabajar juntos? Escríbeme y te responderé pronto.">
-  <form id="contacto" class="tarjeta flex max-w-[680px] flex-col gap-5 p-4 lg:p-6">
+<ConPerfil titulo={t.contacto} intro={t.contactoIntro}>
+  <form
+    id="contacto"
+    data-enviando={t.enviando}
+    data-enviado={t.enviado}
+    data-error={t.noEnviado}
+    class="tarjeta flex max-w-[680px] flex-col gap-5 p-4 lg:p-6"
+  >
     <input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px]" />
     <label class="flex flex-col gap-1">
-      <span class="font-mono text-meta text-ink-3">Nombre completo</span>
+      <span class="font-mono text-meta text-ink-3">{t.nombre}</span>
       <input class={campo} name="name" autocomplete="name" required minlength="2" maxlength="100" />
     </label>
     <label class="flex flex-col gap-1">
-      <span class="font-mono text-meta text-ink-3">Correo electrónico</span>
-      <input class={campo} name="email" type="email" autocomplete="email" required maxlength="150" placeholder="tu@correo.com" />
+      <span class="font-mono text-meta text-ink-3">{t.correo}</span>
+      <input class={campo} name="email" type="email" autocomplete="email" required maxlength="150" placeholder={t.correoEjemplo} />
     </label>
     <label class="flex flex-col gap-1">
-      <span class="font-mono text-meta text-ink-3">Mensaje</span>
-      <textarea class={campo} name="message" rows="7" required minlength="10" maxlength="5000" placeholder="Cuéntame en qué puedo ayudarte..."></textarea>
+      <span class="font-mono text-meta text-ink-3">{t.mensaje}</span>
+      <textarea class={campo} name="message" rows="7" required minlength="10" maxlength="5000" placeholder={t.mensajeEjemplo}></textarea>
     </label>
-    <button type="submit" class="bisel h-11 self-start rounded-md px-6 text-ui font-medium disabled:opacity-60 lg:h-10">Enviar mensaje</button>
+    <button type="submit" class="bisel h-11 self-start rounded-md px-6 text-ui font-medium disabled:opacity-60 lg:h-10">{t.enviarMensaje}</button>
     <p id="contacto-estado" role="status" class="text-ink empty:hidden"></p>
   </form>
 </ConPerfil>
@@ -32,7 +42,7 @@ const campo = 'hundido w-full rounded-xs px-3 py-2 text-[16px]/[24px] text-ink p
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     boton.disabled = true;
-    estado.textContent = 'Enviando...';
+    estado.textContent = form.dataset.enviando!;
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -41,9 +51,9 @@ const campo = 'hundido w-full rounded-xs px-3 py-2 text-[16px]/[24px] text-ink p
       });
       if (!res.ok) throw new Error();
       form.reset();
-      estado.textContent = '¡Gracias por escribir! Te responderé pronto.';
+      estado.textContent = form.dataset.enviado!;
     } catch {
-      estado.textContent = 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme por LinkedIn.';
+      estado.textContent = form.dataset.error!;
     } finally {
       boton.disabled = false;
     }

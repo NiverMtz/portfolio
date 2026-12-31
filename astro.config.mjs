@@ -14,7 +14,7 @@ export default defineConfig({
   site: 'https://nivermtz.dev',
   adapter,
   session: false,
-  integrations: [sitemap()],
+  integrations: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es-MX', en: 'en-US' } } })],
   vite: { plugins: [tailwindcss()] },
   // Rutas del sitio anterior
   redirects: {

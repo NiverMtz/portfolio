@@ -1,8 +1,11 @@
 ---
+import { usarIdioma } from '../lib/i18n';
 import Icon from './Icon.astro';
+
+const { t } = usarIdioma(Astro.url);
 ---
 
-<button type="button" id="tema" class="flex h-11 w-[87px] shrink-0 lg:h-9 lg:w-[71px]" aria-label="Tema oscuro" aria-pressed="false">
+<button type="button" id="tema" class="flex h-11 w-[87px] shrink-0 lg:h-9 lg:w-[71px]" aria-label={t.temaOscuro} aria-pressed="false">
   <span class="hundido -mr-px flex h-full flex-1 items-center justify-center rounded-l-xs text-accent dark:bisel">
     <Icon name="sun" class="size-4" />
   </span>

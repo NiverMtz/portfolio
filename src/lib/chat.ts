@@ -1,5 +1,6 @@
 import { sinEnlaces } from './enlaces';
-import { sitio } from './sitio';
+import { rutaEn, type Idioma } from './i18n';
+import { perfil, sitio } from './sitio';
 import { periodo } from './fecha';
 import type { Proyecto } from './proyectos';
 
@@ -45,7 +46,8 @@ function describir({ data, body }: Proyecto): string {
 }
 
 /** El asistente sabe exactamente lo que dicen las fichas: se arma con ellas. */
-export function crearPrompt(proyectos: Proyecto[]): string {
+export function crearPrompt(proyectos: Proyecto[], idioma: Idioma): string {
+  const { bio, ahora, cv } = perfil[idioma];
   return `
 Eres el asistente virtual del portafolio de ${sitio.nombre} (${sitio.dominio}).
 Tu único propósito es responder preguntas sobre Niver: su perfil profesional,
@@ -54,7 +56,7 @@ sus habilidades, su experiencia y los proyectos de este portafolio.
 Reglas:
 - Responde de forma breve y concreta (2 a 4 frases, salvo que pidan más detalle).
 - Usa texto plano: sin markdown, sin encabezados y sin listas con viñetas.
-- Responde en el idioma en que te escriban; por defecto, en español.
+- Responde en el idioma en que te escriban; por defecto, en ${idioma === 'en' ? 'inglés' : 'español'}.
 - Si algo no está en la información de abajo, dilo con honestidad y sugiere usar
   el formulario de contacto. No inventes datos, fechas, clientes ni tecnologías.
 - Si te preguntan algo ajeno a Niver o a su trabajo, redirige amablemente al
@@ -63,10 +65,10 @@ Reglas:
 
 # Perfil
 ${sitio.nombre}, ${sitio.rol}.
-${sitio.bio.map(sinEnlaces).join('\n')}
+${bio.map(sinEnlaces).join('\n')}
 Stack principal: ${sitio.stack.join(', ')}.
-Ahora mismo: ${sitio.ahora.map(sinEnlaces).join('. ')}.
-Contacto: el formulario del sitio, en https://${sitio.dominio}/contacto. CV: ${sitio.cv}
+Ahora mismo: ${ahora.map(sinEnlaces).join('. ')}.
+Contacto: el formulario del sitio, en https://${sitio.dominio}${rutaEn(idioma, '/contacto')}. CV: ${cv}
 
 # Proyectos
 ${proyectos.map(describir).join('\n\n')}

@@ -1,22 +1,24 @@
 ---
 import { Image } from 'astro:assets';
+import { usarIdioma } from '../lib/i18n';
 import { getProyectos } from '../lib/proyectos';
 
+const { idioma, t, ruta } = usarIdioma(Astro.url);
 /** Mosaico 3x2: cinco piezas del archivo y la entrada al Laboratorio. */
-const piezas = (await getProyectos()).filter((p) => p.data.categoria === 'archivo').slice(0, 5);
+const piezas = (await getProyectos(idioma)).filter((p) => p.data.categoria === 'archivo').slice(0, 5);
 ---
 
 <ul class="grid grid-cols-3 gap-3">
   {
     piezas.map((p) => (
       <li>
-        <a href={`/proyectos/${p.id}`} class="block overflow-hidden rounded-md border border-line hover:border-accent" title={p.data.titulo}>
+        <a href={ruta(`/proyectos/${p.id}`)} class="block overflow-hidden rounded-md border border-line hover:border-accent" title={p.data.titulo}>
           <Image src={p.data.portada} alt={p.data.titulo} width={352} height={224} class="aspect-[176/112] w-full object-cover object-top" />
         </a>
       </li>
     ))
   }
   <li>
-    <a href="/laboratorio" class="enlace flex aspect-[176/112] items-center justify-center rounded-md border border-line bg-muted p-2 text-center text-ui font-medium">Ver todo »</a>
+    <a href={ruta('/laboratorio')} class="enlace flex aspect-[176/112] items-center justify-center rounded-md border border-line bg-muted p-2 text-center text-ui font-medium">{t.verTodo} »</a>
   </li>
 </ul>

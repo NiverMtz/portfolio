@@ -17,7 +17,7 @@ test('descarta mensajes inválidos y empieza siempre con el visitante', () => {
 
 test('el prompt nunca incluye el link de un repo privado', () => {
   const data = { titulo: 'X', anio: 2026, resumen: 'r', reto: 'r', hice: [], stack: ['Go'], repo: 'https://github.com/a/secreto' };
-  const prompt = (repoPrivado: boolean) => crearPrompt([{ data: { ...data, repoPrivado } } as unknown as Proyecto]);
+  const prompt = (repoPrivado: boolean) => crearPrompt([{ data: { ...data, repoPrivado } } as unknown as Proyecto], 'es');
   expect(prompt(false)).toContain('a/secreto');
   expect(prompt(true)).not.toContain('a/secreto');
 });

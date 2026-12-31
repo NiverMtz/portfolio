@@ -1,30 +1,44 @@
 ---
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
-import Diagrama from '../../components/Diagrama.astro';
-import Icon from '../../components/Icon.astro';
-import ProfileCard from '../../components/ProfileCard.astro';
-import ProjectFacts from '../../components/ProjectFacts.astro';
-import Base from '../../layouts/Base.astro';
-import { getProyectos, type Proyecto } from '../../lib/proyectos';
-import { leerRepo } from '../../lib/repo';
+import Diagrama from '../../../components/Diagrama.astro';
+import Icon from '../../../components/Icon.astro';
+import ProfileCard from '../../../components/ProfileCard.astro';
+import ProjectFacts from '../../../components/ProjectFacts.astro';
+import Base from '../../../layouts/Base.astro';
+import { idiomas, parametro, usarIdioma } from '../../../lib/i18n';
+import { getProyectos, type Proyecto } from '../../../lib/proyectos';
+import { leerRepo, type DatosRepo } from '../../../lib/repo';
 
 export async function getStaticPaths() {
-  const proyectos = await getProyectos();
-  return proyectos.map((proyecto, i) => ({
-    params: { id: proyecto.id },
-    props: { proyecto, siguiente: proyectos[(i + 1) % proyectos.length] },
-  }));
+  // Cada repo se lee una sola vez, para los dos idiomas.
+  const fichas = await getProyectos('es');
+  const repos = new Map(
+    await Promise.all(fichas.map(async ({ id, data }) => [id, data.repo ? await leerRepo(data.repo) : null] as const)),
+  );
+  const porIdioma = idiomas.map(async (idioma) => {
+    const proyectos = await getProyectos(idioma);
+    return proyectos.map((proyecto, i) => ({
+      params: { lang: parametro(idioma), id: proyecto.id },
+      props: {
+        proyecto,
+        siguiente: proyectos[(i + 1) % proyectos.length],
+        datosRepo: repos.get(proyecto.id) ?? null,
+      },
+    }));
+  });
+  return (await Promise.all(porIdioma)).flat();
 }
 
 interface Props {
   proyecto: Proyecto;
   siguiente: Proyecto;
+  datosRepo: DatosRepo | null;
 }
-const { proyecto, siguiente } = Astro.props;
-const { titulo, resumen, reto, hice, resultado, portada, diagrama, capturas, repo } = proyecto.data;
-const datosRepo = repo ? await leerRepo(repo) : null;
-const { Content } = await render(proyecto);
+const { proyecto, siguiente, datosRepo } = Astro.props;
+const { t, ruta } = usarIdioma(Astro.url);
+const { titulo, resumen, reto, hice, resultado, portada, diagrama, capturas } = proyecto.data;
+const { Content } = await render(proyecto.entrada);
 const og = await getImage({ src: portada, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
 const encabezado = 'font-mono text-sub font-medium text-ink';
 ---
@@ -38,12 +52,12 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
 
     <article class="flex min-w-0 flex-col gap-6 lg:gap-8">
       <header class="flex flex-col gap-3">
-        <nav aria-label="Ruta" class="text-ui">
-          <a href="/proyectos" class="enlace font-medium lg:hidden">« Proyectos</a>
+        <nav aria-label={t.navRuta} class="text-ui">
+          <a href={ruta('/proyectos')} class="enlace font-medium lg:hidden">« {t.proyectos}</a>
           <span class="hidden gap-2 lg:flex">
-            <a href="/" class="enlace font-medium">Inicio</a>
+            <a href={ruta('/')} class="enlace font-medium">{t.inicio}</a>
             <span class="font-mono text-meta text-ink-3">»</span>
-            <a href="/proyectos" class="enlace font-medium">Proyectos</a>
+            <a href={ruta('/proyectos')} class="enlace font-medium">{t.proyectos}</a>
             <span class="font-mono text-meta text-ink-3">»</span>
             <span class="text-ink-3">{titulo}</span>
           </span>
@@ -60,7 +74,7 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
         ) : (
           <Image
             src={portada}
-            alt={`Portada de ${titulo}`}
+            alt={`${t.portadaDe} ${titulo}`}
             widths={[480, 840, 1600]}
             sizes="(min-width: 1024px) 840px, 100vw"
             loading="eager"
@@ -74,14 +88,14 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
       </div>
 
       <section class="flex flex-col gap-3">
-        <h2 class={encabezado}>:: El reto</h2>
+        <h2 class={encabezado}>:: {t.elReto}</h2>
         <p class="max-w-[680px] text-body">{reto}</p>
       </section>
 
       {
         hice.length > 0 && (
           <section class="flex flex-col gap-3">
-            <h2 class={encabezado}>:: Qué hice</h2>
+            <h2 class={encabezado}>:: {t.queHice}</h2>
             <ul class="flex flex-col gap-2 text-body">
               {hice.map((punto) => (
                 <li class="flex gap-2">
@@ -96,7 +110,7 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
 
       {
         proyecto.body?.trim() && (
-          <div class="prosa" id="cuerpo">
+          <div class="prosa" id="cuerpo" data-ampliar={t.ampliar}>
             <Content />
           </div>
         )
@@ -105,7 +119,7 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
       {
         resultado && (
           <section class="flex flex-col gap-3">
-            <h2 class={encabezado}>:: Resultado</h2>
+            <h2 class={encabezado}>:: {t.resultado}</h2>
             <p class="rounded-md bg-accent-soft p-4 text-body text-ink">{resultado}</p>
           </section>
         )
@@ -114,12 +128,12 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
       {
         capturas.length > 0 && (
           <section class="flex flex-col gap-3">
-            <h2 class={encabezado}>:: Capturas</h2>
+            <h2 class={encabezado}>:: {t.capturas}</h2>
             <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {capturas.map(({ imagen, pie }) => (
                 <li>
                   <figure class="flex flex-col gap-2">
-                    <a href={imagen.src} aria-label={`Ampliar: ${pie}`}>
+                    <a href={imagen.src} aria-label={`${t.ampliar} ${pie}`}>
                       <Image src={imagen} alt={pie} width={400} class="aspect-9/16 w-full rounded-md border border-line object-cover object-top" />
                     </a>
                     <figcaption class="font-mono text-tag text-ink-3">{pie}</figcaption>
@@ -132,9 +146,9 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
       }
 
       <div class="flex flex-col items-start gap-1">
-        <p class="text-body">¿Quieres saber más de este proyecto?</p>
-        <button type="button" data-chat={`Cuéntame más sobre ${titulo}`} aria-haspopup="dialog" class="enlace text-ui font-medium">
-          Pregúntale al Chat LLM
+        <p class="text-body">{t.saberMas}</p>
+        <button type="button" data-chat={`${t.cuentameMas} ${titulo}`} aria-haspopup="dialog" class="enlace text-ui font-medium">
+          {t.preguntaleAlChat}
         </button>
       </div>
 
@@ -142,9 +156,9 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
         <ProfileCard variante="mini" />
       </div>
 
-      <nav aria-label="Entre proyectos" class="flex justify-between gap-4 border-t border-line pt-5 text-ui font-medium">
-        <a href="/proyectos" class="enlace hidden lg:inline">« Volver a Proyectos</a>
-        <a href={`/proyectos/${siguiente.id}`} class="enlace">Siguiente: {siguiente.data.titulo} »</a>
+      <nav aria-label={t.entreProyectos} class="flex justify-between gap-4 border-t border-line pt-5 text-ui font-medium">
+        <a href={ruta('/proyectos')} class="enlace hidden lg:inline">« {t.volverProyectos}</a>
+        <a href={ruta(`/proyectos/${siguiente.id}`)} class="enlace">{t.siguiente} {siguiente.data.titulo} »</a>
       </nav>
     </article>
   </div>
@@ -152,10 +166,11 @@ const encabezado = 'font-mono text-sub font-medium text-ink';
 
 <script>
   // Las imágenes con detalle se abren a tamaño completo, útil sobre todo en mobile.
-  document.querySelectorAll<HTMLImageElement>('#cuerpo img').forEach((img) => {
+  const cuerpo = document.getElementById('cuerpo');
+  cuerpo?.querySelectorAll('img').forEach((img) => {
     const enlace = document.createElement('a');
     enlace.href = img.src;
-    enlace.setAttribute('aria-label', `Ampliar: ${img.alt}`);
+    enlace.setAttribute('aria-label', `${cuerpo.dataset.ampliar} ${img.alt}`);
     img.replaceWith(enlace);
     enlace.append(img);
   });

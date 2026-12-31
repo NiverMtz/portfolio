@@ -4,16 +4,19 @@
  * Se adapta a su contenedor: en fila si es ancho, apilado en la card
  * y sin texto en la miniatura de mobile, donde no se podría leer.
  */
+import { usarIdioma } from '../lib/i18n';
+
 interface Props {
   capas: string[];
 }
 const { capas } = Astro.props;
+const { t } = usarIdioma(Astro.url);
 ---
 
 <div class="@container size-full">
   <div
     role="img"
-    aria-label={`Arquitectura: ${capas.join(' ↔ ')}`}
+    aria-label={`${t.arquitectura} ${capas.join(' ↔ ')}`}
     class="diagrama flex size-full flex-col items-stretch justify-center p-3 @min-[180px]:p-4 @min-[300px]:flex-row @min-[300px]:items-center @min-[300px]:p-4 @min-[600px]:p-10"
   >
     {

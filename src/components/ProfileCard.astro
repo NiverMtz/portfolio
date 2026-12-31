@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import foto from '../assets/perfil.jpg';
-import { sitio } from '../lib/sitio';
+import { usarIdioma } from '../lib/i18n';
+import { perfil, sitio } from '../lib/sitio';
 import BotonCV from './BotonCV.astro';
 import Icon from './Icon.astro';
 import Social from './Social.astro';
@@ -12,11 +13,13 @@ interface Props {
   variante?: 'completa' | 'mini';
 }
 const { variante = 'completa' } = Astro.props;
+const { idioma, t } = usarIdioma(Astro.url);
+const { bio, ahora } = perfil[idioma];
 ---
 
 {
   variante === 'mini' ? (
-    <section aria-label="Perfil" class="tarjeta flex flex-col gap-3 p-6">
+    <section aria-label={t.perfil} class="tarjeta flex flex-col gap-3 p-6">
       <p class="flex items-center gap-2">
         <span class="text-heading font-semibold tracking-[-0.01em] text-ink">{sitio.nombre}</span>
         <span class="font-mono text-meta font-medium text-ink-3">:: Profile</span>
@@ -26,11 +29,11 @@ const { variante = 'completa' } = Astro.props;
       <BotonCV />
     </section>
   ) : (
-    <section aria-label="Perfil" class="tarjeta flex flex-col gap-4 p-4 lg:p-5">
+    <section aria-label={t.perfil} class="tarjeta flex flex-col gap-4 p-4 lg:p-5">
       <div class="grid grid-cols-[72px_1fr] items-center gap-x-3 gap-y-1 lg:block">
         <Image
           src={foto}
-          alt="Foto de Niver Martínez"
+          alt={t.foto}
           width={544}
           height={408}
           loading="eager"
@@ -42,7 +45,7 @@ const { variante = 'completa' } = Astro.props;
         </h1>
         <Image
           src={foto}
-          alt="Foto de Niver Martínez"
+          alt={t.foto}
           width={544}
           height={408}
           loading="eager"
@@ -50,18 +53,18 @@ const { variante = 'completa' } = Astro.props;
         />
         <p class="self-start lg:mt-3 lg:text-sub lg:font-semibold lg:text-ink">{sitio.rol}</p>
       </div>
-      <p class="lg:hidden"><Texto texto={sitio.bio.slice(0, 2).join(' ')} /></p>
+      <p class="lg:hidden"><Texto texto={bio.slice(0, 2).join(' ')} /></p>
       <div class="flex flex-col gap-1 rounded-md bg-accent-soft p-3">
         <p class="flex items-center gap-2 font-mono text-tag text-accent">
           <span class="size-1.5 rounded-full bg-accent" />
-          Ahora mismo
+          {t.ahoraMismo}
         </p>
-        {sitio.ahora.map((linea) => (
+        {ahora.map((linea) => (
           <p class="text-ui font-medium text-ink"><Texto texto={linea} /></p>
         ))}
       </div>
       <ul class="hidden flex-col gap-2 lg:flex">
-        {sitio.bio.map((punto) => (
+        {bio.map((punto) => (
           <li class="flex gap-2">
             <Icon name="check" class="mt-[3px] size-4 text-accent" />
             <span><Texto texto={punto} /></span>
@@ -69,7 +72,7 @@ const { variante = 'completa' } = Astro.props;
         ))}
       </ul>
       <p class="hidden font-mono text-meta lg:block">{sitio.stack.join('\u00a0| ')}</p>
-      <div class="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3">
+      <div class="flex flex-wrap items-center gap-4 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-3">
         <Social />
         <BotonCV class="flex-1 lg:flex-none" />
       </div>

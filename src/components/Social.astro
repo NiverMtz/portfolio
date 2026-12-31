@@ -1,11 +1,13 @@
 ---
+import { usarIdioma } from '../lib/i18n';
 import { sitio } from '../lib/sitio';
 import Icon from './Icon.astro';
 
+const { t, ruta } = usarIdioma(Astro.url);
 const links = [
   { href: sitio.github, texto: 'GitHub', icono: 'github' },
   { href: sitio.linkedin, texto: 'LinkedIn', icono: 'linkedin' },
-  { href: '/contacto', texto: 'Escríbeme', icono: 'mail' },
+  { href: ruta('/contacto'), texto: t.escribeme, icono: 'mail' },
 ];
 ---
 
