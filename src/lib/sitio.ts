@@ -11,7 +11,7 @@ export const sitio = {
   ],
   stack: ['Angular', 'TypeScript', 'RxJS', 'Signals', 'Ionic / Cordova', 'Kotlin', 'Astro', 'Node.js', 'LLMs', 'OpenCV'],
   ahora: [
-    'Full Stack LLM Developer en Accenture México',
+    'Full Stack LLM Development Analyst en Accenture México',
     'Maestría en Dirección e Ingeniería de Software (UTEL)',
   ],
   cv: 'https://cv.nivermtz.dev/download',
