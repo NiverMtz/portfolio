@@ -3,10 +3,10 @@ titulo: UTEL Gaming Portal
 anio: 2025
 categoria: caso
 resumen: Portal de cultura gaming para la comunidad de UTEL, con un generador de documentos de diseño de videojuegos (GDD) asistido por IA.
-stack: [Vue.js, PrimeVue, Node.js, OpenAI API]
-rol: Desarrollo frontend
+stack: [Vue.js, PrimeVue, Gemini API, Google Sheets]
+rol: Desarrollo full stack
 tipo: App web · Servicio social
-reto: Arquitectura full stack (Vue.js + Node.js) integrando la API de OpenAI para estructurar GDDs desde prompts en tiempo real.
+reto: Arquitectura full stack con Vue.js y un backend que integra la API de Gemini y Google Sheets, para estructurar GDDs desde prompts en tiempo real.
 hice:
   - Construí la interfaz responsiva con Vue 3, Vite y PrimeVue, con vistas de inicio, noticias, torneos, equipo y generador de GDD.
   - Conecté noticias y equipo a una API REST con Axios, para que su contenido no viva dentro del código.
