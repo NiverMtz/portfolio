@@ -54,5 +54,7 @@ Bio, stack, "Ahora mismo", redes, CV, correo y ubicación están en `src/lib/sit
 
 `astro.config.mjs` elige el adaptador solo: Vercel cuando compila en Vercel, Cloudflare en cualquier otro lugar. En ambos hay que definir `ANTHROPIC_API_KEY` y `FORMSPREE_ENDPOINT`.
 
+En Vercel, cada variable se activa por ambiente: marca **Production** y también **Preview** para que el chat y el formulario funcionen en las vistas previas. Un cambio de variables solo aplica a los deploys nuevos. Abre `/api/estado` para ver si un deploy las tiene (`true` o `false`, nunca su valor).
+
 - **Vercel:** publica solo al hacer merge a `main`.
 - **Cloudflare:** `npm run build` y `npx cf deploy`.
