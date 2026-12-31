@@ -16,6 +16,7 @@ portada: ../../assets/proyectos/mi-proyecto.jpg
 # resultado: Qué cambió gracias al proyecto. Mejor con un número.
 # encuadre: completo # muestra la portada entera en la card, sin recortarla
 # diagrama: [Angular, API, Base de datos] # dibuja la arquitectura en lugar de la portada
+# destacado: true # en uno del archivo, para que salga también en Casos de Estudio
 # rol: Desarrollo frontend
 # tipo: App web
 # demo: https://ejemplo.com

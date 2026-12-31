@@ -1,6 +1,6 @@
 ---
 import { usarIdioma } from '../lib/i18n';
-import { getNotas, getProyectos } from '../lib/proyectos';
+import { getNotas, getProyectos, secciones } from '../lib/proyectos';
 import NotaCard from './NotaCard.astro';
 import ProjectCard from './ProjectCard.astro';
 
@@ -36,7 +36,7 @@ const tabs = [
   <ul class="flex flex-col gap-4 lg:gap-5">
     {
       proyectos.map((proyecto, i) => (
-        <li data-tipo={proyecto.data.categoria} hidden={proyecto.data.categoria !== inicial}>
+        <li data-tipo={secciones(proyecto.data).join(' ')} hidden={!secciones(proyecto.data).includes(inicial)}>
           <ProjectCard proyecto={proyecto} prioridad={i < 2} />
         </li>
       ))
@@ -61,11 +61,11 @@ const tabs = [
 
   botones.forEach((boton) =>
     boton.addEventListener('click', () => {
-      const filtro = boton.dataset.filtro;
+      const filtro = boton.dataset.filtro!;
       botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
       let visibles = 0;
       items.forEach((item) => {
-        item.hidden = filtro !== 'todo' && item.dataset.tipo !== filtro;
+        item.hidden = filtro !== 'todo' && !item.dataset.tipo!.split(' ').includes(filtro);
         if (!item.hidden) visibles++;
       });
       vacio.hidden = visibles > 0;

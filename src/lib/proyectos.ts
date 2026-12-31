@@ -16,6 +16,10 @@ interface Ficha<Datos, Entrada> {
 export type Proyecto = Ficha<DatosProyecto, CollectionEntry<'proyectos'> | CollectionEntry<'proyectosEn'>>;
 export type Nota = Ficha<DatosNota, CollectionEntry<'notas'> | CollectionEntry<'notasEn'>>;
 
+/** Secciones en las que aparece. Un destacado del archivo sale también en Casos de Estudio. */
+export const secciones = ({ categoria, destacado }: Pick<DatosProyecto, 'categoria' | 'destacado'>): string[] =>
+  categoria === 'archivo' && destacado ? ['caso', 'archivo'] : [categoria];
+
 /** La versión en inglés solo trae textos: años, links e imágenes salen de la ficha en español. */
 export async function getProyectos(idioma: Idioma): Promise<Proyecto[]> {
   const fichas = await getCollection('proyectos');

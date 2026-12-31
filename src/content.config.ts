@@ -16,6 +16,8 @@ const proyectos = defineCollection({
       desde: z.number().int().optional(),
       /** "caso" = caso de estudio, "archivo" = Archivo (2020-2023) */
       categoria: z.enum(['caso', 'archivo']),
+      /** true = un proyecto del archivo que también aparece en Casos de Estudio. */
+      destacado: z.boolean().default(false),
       resumen: z.string(),
       stack: z.array(z.string()).min(1),
       reto: z.string(),
